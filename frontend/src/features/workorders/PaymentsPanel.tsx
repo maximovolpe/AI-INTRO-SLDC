@@ -252,6 +252,7 @@ export function PaymentsPanel({ order, onChanged }: PaymentsPanelProps) {
                           </button>
                           <button
                             type="button"
+                            className="button-danger"
                             disabled={busy || deleting !== null}
                             aria-label={`Delete payment ${String(payment.id)}`}
                             onClick={() => {

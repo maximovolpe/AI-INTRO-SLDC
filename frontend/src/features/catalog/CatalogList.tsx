@@ -160,6 +160,7 @@ export function CatalogList<T extends CatalogEntry>({
           <div className="dialog-actions">
             <button
               type="button"
+              className="button-danger"
               disabled={busy}
               onClick={() => {
                 void confirmDelete(pending)
@@ -229,6 +230,7 @@ export function CatalogList<T extends CatalogEntry>({
                   </button>
                   <button
                     type="button"
+                    className="button-danger"
                     aria-label={`Delete ${describe(entry)}`}
                     disabled={busy}
                     onClick={() => {

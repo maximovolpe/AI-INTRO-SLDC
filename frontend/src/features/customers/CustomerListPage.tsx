@@ -124,6 +124,7 @@ export function CustomerListPage() {
           <div className="dialog-actions">
             <button
               type="button"
+              className="button-danger"
               disabled={deleting}
               onClick={() => {
                 void confirmDelete(pendingDelete)
@@ -192,6 +193,7 @@ export function CustomerListPage() {
                   </Link>
                   <button
                     type="button"
+                    className="button-danger"
                     aria-label={`Delete ${customer.fullName}`}
                     disabled={deleting}
                     onClick={() => {

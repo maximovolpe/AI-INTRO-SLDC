@@ -392,7 +392,7 @@ function LineRow({ line, editable, override, standardHours, onChange, onRemove }
       <td>{lineTotal ?? '-'}</td>
       {editable && (
         <td>
-          <button type="button" aria-label={`Remove ${line.name}`} onClick={onRemove}>
+          <button type="button" className="button-danger" aria-label={`Remove ${line.name}`} onClick={onRemove}>
             Remove
           </button>
         </td>

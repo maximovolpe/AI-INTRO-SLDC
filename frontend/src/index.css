@@ -4,11 +4,15 @@
   --color-ink-soft: #52606d;
   --color-ink-faint: #9aa5b1;
   --color-ink-muted: #cbd2d9;
+  --color-ink-hover: #323f4b;
+  /* 3:1 against white, the minimum for the edge of a form control. */
+  --color-control-edge: #7b8794;
   --color-line: #e4e7eb;
   --color-page: #f5f7fa;
   --color-surface: #fff;
   --color-danger: #b42318;
   --color-danger-wash: #fef3f2;
+  --color-danger-hover: #912018;
   --color-danger-tint: #fee4e2;
   --color-success: #05603a;
   --color-success-tint: #d1fadf;
@@ -76,6 +80,77 @@ body {
   outline: none;
 }
 
+/* Form controls: one look for every native control, so screens do not restyle them one by one. */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+input:not([type='checkbox'], [type='radio'], [type='file']),
+select,
+textarea {
+  padding: 0.35rem var(--space-2);
+  border: 1px solid var(--color-control-edge);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}
+
+input[aria-invalid='true'],
+select[aria-invalid='true'],
+textarea[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+/* Buttons: plain by default, filled for the action that submits a form, red for a destructive one. */
+button {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--color-control-edge);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background-color: var(--color-line);
+}
+
+button[type='submit'] {
+  border-color: var(--color-ink);
+  background-color: var(--color-ink);
+  color: var(--color-surface);
+}
+
+button[type='submit']:hover:not(:disabled) {
+  background-color: var(--color-ink-hover);
+}
+
+.button-danger {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.button-danger:hover:not(:disabled) {
+  background-color: var(--color-danger-wash);
+}
+
+.dialog .button-danger {
+  background-color: var(--color-danger);
+  color: var(--color-surface);
+}
+
+.dialog .button-danger:hover:not(:disabled) {
+  background-color: var(--color-danger-hover);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .app-header {
   display: flex;
   flex-wrap: wrap;
@@ -106,6 +181,10 @@ body {
 .app-header a.active {
   color: var(--color-surface);
   text-decoration: underline;
+}
+
+.app-header button {
+  border-color: var(--color-ink-muted);
 }
 
 .app-user {
@@ -154,11 +233,16 @@ body {
 }
 
 .button-link {
+  display: inline-block;
   padding: 0.4rem 0.9rem;
   border-radius: var(--radius-sm);
   background-color: var(--color-ink);
   color: var(--color-surface);
   text-decoration: none;
+}
+
+.button-link:hover {
+  background-color: var(--color-ink-hover);
 }
 
 .notice {
@@ -193,6 +277,15 @@ body {
   padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--color-line);
   text-align: left;
+}
+
+.data-table th {
+  border-bottom-color: var(--color-ink-faint);
+  background-color: var(--color-page);
+}
+
+.data-table tbody tr:hover {
+  background-color: var(--color-page);
 }
 
 .pagination {
@@ -266,11 +359,13 @@ body {
 }
 
 .status-badge {
+  display: inline-block;
   padding: 0.1rem var(--space-2);
   border-radius: var(--radius-pill);
   background-color: var(--color-line);
   font-size: var(--font-size-small);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .status-in-progress,
@@ -384,6 +479,12 @@ body {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* A column heading, not a button: it keeps the heading look when hovered. */
+.sort-button:hover:not(:disabled) {
+  background: none;
+  text-decoration: underline;
 }
 
 .account-panel {
