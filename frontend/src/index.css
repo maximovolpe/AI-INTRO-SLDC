@@ -387,7 +387,7 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  margin-top: var(--space-4);
+  margin: var(--space-4) 0;
 }
 
 .entity-form {

@@ -80,7 +80,9 @@ export function VehicleHistory({ vehicleId }: { vehicleId: number }) {
                 <th scope="col">Status</th>
                 <th scope="col">Customer</th>
                 <th scope="col">Complaint</th>
-                <th scope="col">Total</th>
+                <th scope="col" className="numeric">
+                  Total
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -100,7 +102,7 @@ export function VehicleHistory({ vehicleId }: { vehicleId: number }) {
                     {order.customer.deleted ? ' (deleted)' : ''}
                   </td>
                   <td>{order.complaint}</td>
-                  <td>{order.total.toFixed(2)}</td>
+                  <td className="numeric">{order.total.toFixed(2)}</td>
                 </tr>
               ))}
             </tbody>
