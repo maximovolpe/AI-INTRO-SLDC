@@ -15,6 +15,7 @@ import {
   type AuditFilterForm,
   type AuditFilterValues,
 } from './auditLogParams'
+import { TableScroll } from '../../layout/TableScroll'
 
 export const AUDIT_PAGE_SIZE = 20
 
@@ -183,36 +184,38 @@ export function AuditLogPage() {
         <p>{filtered ? 'No audit entries match these filters.' : 'No audit entries yet.'}</p>
       )}
       {page !== null && page.content.length > 0 && (
-        <table className="data-table" aria-labelledby="audit-title">
-          <thead>
-            <tr>
-              <th scope="col">Time</th>
-              <th scope="col">Actor</th>
-              <th scope="col">Entity</th>
-              <th scope="col">Action</th>
-              <th scope="col">Old value</th>
-              <th scope="col">New value</th>
-              <th scope="col">Reason</th>
-            </tr>
-          </thead>
-          <tbody>
-            {page.content.map((entry) => (
-              <tr key={entry.id}>
-                <td>
-                  <time dateTime={entry.occurredAt}>{new Date(entry.occurredAt).toLocaleString()}</time>
-                </td>
-                <td>{entry.actorUsername}</td>
-                <td>
-                  <EntityCell entry={entry} />
-                </td>
-                <td>{actionLabel(entry.action)}</td>
-                <td>{entry.oldValue ?? '-'}</td>
-                <td>{entry.newValue ?? '-'}</td>
-                <td>{entry.reason ?? '-'}</td>
+        <TableScroll>
+          <table className="data-table" aria-labelledby="audit-title">
+            <thead>
+              <tr>
+                <th scope="col">Time</th>
+                <th scope="col">Actor</th>
+                <th scope="col">Entity</th>
+                <th scope="col">Action</th>
+                <th scope="col">Old value</th>
+                <th scope="col">New value</th>
+                <th scope="col">Reason</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {page.content.map((entry) => (
+                <tr key={entry.id}>
+                  <td>
+                    <time dateTime={entry.occurredAt}>{new Date(entry.occurredAt).toLocaleString()}</time>
+                  </td>
+                  <td>{entry.actorUsername}</td>
+                  <td>
+                    <EntityCell entry={entry} />
+                  </td>
+                  <td>{actionLabel(entry.action)}</td>
+                  <td>{entry.oldValue ?? '-'}</td>
+                  <td>{entry.newValue ?? '-'}</td>
+                  <td>{entry.reason ?? '-'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
       )}
       {page !== null && (
         <Pagination

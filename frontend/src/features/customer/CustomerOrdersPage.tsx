@@ -7,6 +7,7 @@ import { StatusBadge } from '../customers/VisitTimeline'
 import { moneyText } from '../workorders/lineItemDraft'
 import { orderVehicleLabel } from '../workorders/vehicleLabel'
 import { listMyOrders } from './portalApi'
+import { TableScroll } from '../../layout/TableScroll'
 
 export const MY_ORDERS_PAGE_SIZE = 10
 
@@ -47,34 +48,36 @@ function OrderList({ customerId }: { customerId: number }) {
       )}
       {page !== null && !loading && orders.length === 0 && <p>You have no orders yet.</p>}
       {page !== null && orders.length > 0 && (
-        <table className="data-table" aria-labelledby="customer-orders-title">
-          <thead>
-            <tr>
-              <th scope="col">Order</th>
-              <th scope="col">Intake</th>
-              <th scope="col">Status</th>
-              <th scope="col">Vehicle</th>
-              <th scope="col">Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {orders.map((order) => (
-              <tr key={order.id}>
-                <td>
-                  <Link to={`/portal/orders/${String(order.id)}`}>Order #{order.id}</Link>
-                </td>
-                <td>
-                  <time dateTime={order.intakeDate}>{new Date(order.intakeDate).toLocaleString()}</time>
-                </td>
-                <td>
-                  <StatusBadge status={order.status} />
-                </td>
-                <td>{orderVehicleLabel(order.vehicle)}</td>
-                <td>{moneyText(order.total)}</td>
+        <TableScroll>
+          <table className="data-table" aria-labelledby="customer-orders-title">
+            <thead>
+              <tr>
+                <th scope="col">Order</th>
+                <th scope="col">Intake</th>
+                <th scope="col">Status</th>
+                <th scope="col">Vehicle</th>
+                <th scope="col">Total</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {orders.map((order) => (
+                <tr key={order.id}>
+                  <td>
+                    <Link to={`/portal/orders/${String(order.id)}`}>Order #{order.id}</Link>
+                  </td>
+                  <td>
+                    <time dateTime={order.intakeDate}>{new Date(order.intakeDate).toLocaleString()}</time>
+                  </td>
+                  <td>
+                    <StatusBadge status={order.status} />
+                  </td>
+                  <td>{orderVehicleLabel(order.vehicle)}</td>
+                  <td>{moneyText(order.total)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
       )}
       {page !== null && page.totalPages > 1 && (
         <Pagination

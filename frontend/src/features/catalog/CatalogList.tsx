@@ -5,6 +5,7 @@ import { Pagination } from '../../layout/Pagination'
 import { errorMessage, pageNumberFrom, usePagedList } from '../../layout/usePagedList'
 import type { CatalogFilter } from './catalogApi'
 import { activeFilterFrom, noticeFrom } from './catalogSupport'
+import { TableScroll } from '../../layout/TableScroll'
 
 export const CATALOG_PAGE_SIZE = 20
 
@@ -195,56 +196,58 @@ export function CatalogList<T extends CatalogEntry>({
       {page !== null && !loading && page.content.length === 0 && <p>No {noun.many} found.</p>}
 
       {page !== null && page.content.length > 0 && (
-        <table className="data-table" aria-labelledby={titleId}>
-          <thead>
-            <tr>
-              {columns.map((column) => (
-                <th key={column.header} scope="col">
-                  {column.header}
-                </th>
-              ))}
-              <th scope="col">Status</th>
-              <th scope="col">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {page.content.map((entry) => (
-              <tr key={entry.id}>
+        <TableScroll>
+          <table className="data-table" aria-labelledby={titleId}>
+            <thead>
+              <tr>
                 {columns.map((column) => (
-                  <td key={column.header}>{column.cell(entry)}</td>
+                  <th key={column.header} scope="col">
+                    {column.header}
+                  </th>
                 ))}
-                <td>{entry.active ? 'Active' : 'Retired'}</td>
-                <td className="row-actions">
-                  <Link to={`${basePath}/${String(entry.id)}/edit`} aria-label={`Edit ${describe(entry)}`}>
-                    Edit
-                  </Link>
-                  <button
-                    type="button"
-                    aria-label={`${entry.active ? 'Retire' : 'Reactivate'} ${describe(entry)}`}
-                    disabled={busy}
-                    onClick={() => {
-                      void toggleActive(entry)
-                    }}
-                  >
-                    {entry.active ? 'Retire' : 'Reactivate'}
-                  </button>
-                  <button
-                    type="button"
-                    className="button-danger"
-                    aria-label={`Delete ${describe(entry)}`}
-                    disabled={busy}
-                    onClick={() => {
-                      setActionError(null)
-                      setPending(entry)
-                    }}
-                  >
-                    Delete
-                  </button>
-                </td>
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {page.content.map((entry) => (
+                <tr key={entry.id}>
+                  {columns.map((column) => (
+                    <td key={column.header}>{column.cell(entry)}</td>
+                  ))}
+                  <td>{entry.active ? 'Active' : 'Retired'}</td>
+                  <td className="row-actions">
+                    <Link to={`${basePath}/${String(entry.id)}/edit`} aria-label={`Edit ${describe(entry)}`}>
+                      Edit
+                    </Link>
+                    <button
+                      type="button"
+                      aria-label={`${entry.active ? 'Retire' : 'Reactivate'} ${describe(entry)}`}
+                      disabled={busy}
+                      onClick={() => {
+                        void toggleActive(entry)
+                      }}
+                    >
+                      {entry.active ? 'Retire' : 'Reactivate'}
+                    </button>
+                    <button
+                      type="button"
+                      className="button-danger"
+                      aria-label={`Delete ${describe(entry)}`}
+                      disabled={busy}
+                      onClick={() => {
+                        setActionError(null)
+                        setPending(entry)
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
       )}
 
       {page !== null && (

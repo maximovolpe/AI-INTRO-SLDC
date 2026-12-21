@@ -16,6 +16,7 @@ import {
   type WorkOrderSort,
 } from './workOrderListParams'
 import { listWorkOrders, type WorkOrderListItem, type WorkOrderSortField } from './workOrdersApi'
+import { TableScroll } from '../../layout/TableScroll'
 
 export const WORK_ORDER_PAGE_SIZE = 20
 
@@ -168,43 +169,45 @@ export function WorkOrderListPage() {
       )}
 
       {page !== null && page.content.length > 0 && (
-        <table className="data-table" aria-labelledby="work-orders-title">
-          <thead>
-            <tr>
-              <th scope="col">Order</th>
-              <SortHeader field="intakeDate" sort={sort} onSort={sortBy} />
-              <SortHeader field="status" sort={sort} onSort={sortBy} />
-              <th scope="col">Customer</th>
-              <th scope="col">Vehicle</th>
-              <th scope="col">Mechanic</th>
-              <SortHeader field="total" sort={sort} onSort={sortBy} />
-            </tr>
-          </thead>
-          <tbody>
-            {page.content.map((order) => (
-              <tr key={order.id}>
-                <td>
-                  <Link to={`/work-orders/${String(order.id)}`}>Order #{order.id}</Link>
-                </td>
-                <td>
-                  <time dateTime={order.intakeDate}>{formatIntake(order.intakeDate)}</time>
-                </td>
-                <td>
-                  <StatusBadge status={order.status} />
-                </td>
-                <td>
-                  <Link to={`/customers/${String(order.customer.id)}`}>{order.customer.fullName}</Link>
-                  {order.customer.deleted ? ' (deleted)' : ''}
-                </td>
-                <td>
-                  <Link to={`/vehicles/${String(order.vehicle.id)}`}>{vehicleText(order.vehicle)}</Link>
-                </td>
-                <td>{order.mechanic?.fullName ?? 'Unassigned'}</td>
-                <td>{order.total.toFixed(2)}</td>
+        <TableScroll>
+          <table className="data-table" aria-labelledby="work-orders-title">
+            <thead>
+              <tr>
+                <th scope="col">Order</th>
+                <SortHeader field="intakeDate" sort={sort} onSort={sortBy} />
+                <SortHeader field="status" sort={sort} onSort={sortBy} />
+                <th scope="col">Customer</th>
+                <th scope="col">Vehicle</th>
+                <th scope="col">Mechanic</th>
+                <SortHeader field="total" sort={sort} onSort={sortBy} />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {page.content.map((order) => (
+                <tr key={order.id}>
+                  <td>
+                    <Link to={`/work-orders/${String(order.id)}`}>Order #{order.id}</Link>
+                  </td>
+                  <td>
+                    <time dateTime={order.intakeDate}>{formatIntake(order.intakeDate)}</time>
+                  </td>
+                  <td>
+                    <StatusBadge status={order.status} />
+                  </td>
+                  <td>
+                    <Link to={`/customers/${String(order.customer.id)}`}>{order.customer.fullName}</Link>
+                    {order.customer.deleted ? ' (deleted)' : ''}
+                  </td>
+                  <td>
+                    <Link to={`/vehicles/${String(order.vehicle.id)}`}>{vehicleText(order.vehicle)}</Link>
+                  </td>
+                  <td>{order.mechanic?.fullName ?? 'Unassigned'}</td>
+                  <td>{order.total.toFixed(2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
       )}
 
       {page !== null && (

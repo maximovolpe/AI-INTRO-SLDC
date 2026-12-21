@@ -7,6 +7,7 @@ import { formatCents } from './money'
 import { amountValue, centsOf, changedPaymentError, newPaymentError, paymentsEditableIn } from './paymentRules'
 import { ReasonDialog } from './ReasonDialog'
 import { deletePayment, listPayments, recordPayment, updatePayment, type Payment, type PaymentChange, type WorkOrderDetail } from './workOrdersApi'
+import { TableScroll } from '../../layout/TableScroll'
 
 export const PAYMENTS_PAGE_SIZE = 10
 
@@ -188,113 +189,115 @@ export function PaymentsPanel({ order, onChanged }: PaymentsPanelProps) {
       )}
       {page !== null && !loading && page.content.length === 0 && <p>No payments yet.</p>}
       {page !== null && page.content.length > 0 && (
-        <table className="data-table" aria-labelledby="payments-title">
-          <thead>
-            <tr>
-              <th scope="col">Paid at</th>
-              <th scope="col">Amount</th>
-              <th scope="col">Recorded by</th>
-              {editable && <th scope="col">Actions</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {page.content.map((payment) => {
-              const edit = editing !== null && editing.paymentId === payment.id ? editing : null
-              const inputId = `payment-${String(payment.id)}-amount`
-              return (
-                <tr key={payment.id}>
-                  <td>
-                    <time dateTime={payment.paidAt}>{new Date(payment.paidAt).toLocaleString()}</time>
-                  </td>
-                  <td>
-                    {edit === null ? (
-                      moneyText(payment.amount)
-                    ) : (
-                      <>
-                        <label htmlFor={inputId} className="visually-hidden">
-                          New amount of payment {payment.id}
-                        </label>
-                        <input
-                          id={inputId}
-                          inputMode="decimal"
-                          maxLength={AMOUNT_INPUT_MAX}
-                          value={edit.text}
-                          aria-invalid={edit.error !== undefined}
-                          aria-describedby={edit.error === undefined ? undefined : `${inputId}-error`}
-                          onChange={(event) => {
-                            setEditing({ paymentId: payment.id, text: event.target.value })
-                          }}
-                        />
-                        {edit.error !== undefined && (
-                          <p id={`${inputId}-error`} className="field-error">
-                            {edit.error}
-                          </p>
-                        )}
-                      </>
-                    )}
-                  </td>
-                  <td>{payment.recordedBy}</td>
-                  {editable && (
-                    <td className="row-actions">
+        <TableScroll>
+          <table className="data-table" aria-labelledby="payments-title">
+            <thead>
+              <tr>
+                <th scope="col">Paid at</th>
+                <th scope="col">Amount</th>
+                <th scope="col">Recorded by</th>
+                {editable && <th scope="col">Actions</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {page.content.map((payment) => {
+                const edit = editing !== null && editing.paymentId === payment.id ? editing : null
+                const inputId = `payment-${String(payment.id)}-amount`
+                return (
+                  <tr key={payment.id}>
+                    <td>
+                      <time dateTime={payment.paidAt}>{new Date(payment.paidAt).toLocaleString()}</time>
+                    </td>
+                    <td>
                       {edit === null ? (
-                        <>
-                          <button
-                            type="button"
-                            disabled={busy || deleting !== null}
-                            aria-label={`Change payment ${String(payment.id)}`}
-                            onClick={() => {
-                              setNotice(null)
-                              setProblem(null)
-                              setEditing({ paymentId: payment.id, text: moneyText(payment.amount) })
-                            }}
-                          >
-                            Change
-                          </button>
-                          <button
-                            type="button"
-                            className="button-danger"
-                            disabled={busy || deleting !== null}
-                            aria-label={`Delete payment ${String(payment.id)}`}
-                            onClick={() => {
-                              setNotice(null)
-                              setProblem(null)
-                              setEditing(null)
-                              setDeleting(payment)
-                            }}
-                          >
-                            Delete
-                          </button>
-                        </>
+                        moneyText(payment.amount)
                       ) : (
                         <>
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => {
-                              void saveChange(payment, edit)
+                          <label htmlFor={inputId} className="visually-hidden">
+                            New amount of payment {payment.id}
+                          </label>
+                          <input
+                            id={inputId}
+                            inputMode="decimal"
+                            maxLength={AMOUNT_INPUT_MAX}
+                            value={edit.text}
+                            aria-invalid={edit.error !== undefined}
+                            aria-describedby={edit.error === undefined ? undefined : `${inputId}-error`}
+                            onChange={(event) => {
+                              setEditing({ paymentId: payment.id, text: event.target.value })
                             }}
-                          >
-                            Save amount
-                          </button>
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => {
-                              setEditing(null)
-                              setProblem(null)
-                            }}
-                          >
-                            Keep amount
-                          </button>
+                          />
+                          {edit.error !== undefined && (
+                            <p id={`${inputId}-error`} className="field-error">
+                              {edit.error}
+                            </p>
+                          )}
                         </>
                       )}
                     </td>
-                  )}
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+                    <td>{payment.recordedBy}</td>
+                    {editable && (
+                      <td className="row-actions">
+                        {edit === null ? (
+                          <>
+                            <button
+                              type="button"
+                              disabled={busy || deleting !== null}
+                              aria-label={`Change payment ${String(payment.id)}`}
+                              onClick={() => {
+                                setNotice(null)
+                                setProblem(null)
+                                setEditing({ paymentId: payment.id, text: moneyText(payment.amount) })
+                              }}
+                            >
+                              Change
+                            </button>
+                            <button
+                              type="button"
+                              className="button-danger"
+                              disabled={busy || deleting !== null}
+                              aria-label={`Delete payment ${String(payment.id)}`}
+                              onClick={() => {
+                                setNotice(null)
+                                setProblem(null)
+                                setEditing(null)
+                                setDeleting(payment)
+                              }}
+                            >
+                              Delete
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => {
+                                void saveChange(payment, edit)
+                              }}
+                            >
+                              Save amount
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => {
+                                setEditing(null)
+                                setProblem(null)
+                              }}
+                            >
+                              Keep amount
+                            </button>
+                          </>
+                        )}
+                      </td>
+                    )}
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </TableScroll>
       )}
       {page !== null && page.totalPages > 1 && (
         <Pagination

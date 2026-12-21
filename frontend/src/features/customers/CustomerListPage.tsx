@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router'
 import { ApiError } from '../../api/errors'
 import type { PageResponse } from '../../api/types'
 import { deleteCustomer, listCustomers, type Customer } from './customersApi'
+import { TableScroll } from '../../layout/TableScroll'
 
 export const CUSTOMER_PAGE_SIZE = 20
 
@@ -164,50 +165,52 @@ export function CustomerListPage() {
       {page !== null && !loading && page.content.length === 0 && <p>No customers found.</p>}
 
       {page !== null && page.content.length > 0 && (
-        <table className="data-table" aria-labelledby="customers-title">
-          <thead>
-            <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Phone</th>
-              <th scope="col">Email</th>
-              <th scope="col">Login</th>
-              <th scope="col">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {page.content.map((customer) => (
-              <tr key={customer.id}>
-                <td>
-                  <Link to={`/customers/${String(customer.id)}`}>{customer.fullName}</Link>
-                </td>
-                <td>{customer.phone}</td>
-                <td>{customer.email ?? '-'}</td>
-                <td>
-                  {customer.account === null
-                    ? 'None'
-                    : `${customer.account.username}${customer.account.enabled ? '' : ' (disabled)'}`}
-                </td>
-                <td className="row-actions">
-                  <Link to={`/customers/${String(customer.id)}/edit`} aria-label={`Edit ${customer.fullName}`}>
-                    Edit
-                  </Link>
-                  <button
-                    type="button"
-                    className="button-danger"
-                    aria-label={`Delete ${customer.fullName}`}
-                    disabled={deleting}
-                    onClick={() => {
-                      setActionError(null)
-                      setPendingDelete(customer)
-                    }}
-                  >
-                    Delete
-                  </button>
-                </td>
+        <TableScroll>
+          <table className="data-table" aria-labelledby="customers-title">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Phone</th>
+                <th scope="col">Email</th>
+                <th scope="col">Login</th>
+                <th scope="col">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {page.content.map((customer) => (
+                <tr key={customer.id}>
+                  <td>
+                    <Link to={`/customers/${String(customer.id)}`}>{customer.fullName}</Link>
+                  </td>
+                  <td>{customer.phone}</td>
+                  <td>{customer.email ?? '-'}</td>
+                  <td>
+                    {customer.account === null
+                      ? 'None'
+                      : `${customer.account.username}${customer.account.enabled ? '' : ' (disabled)'}`}
+                  </td>
+                  <td className="row-actions">
+                    <Link to={`/customers/${String(customer.id)}/edit`} aria-label={`Edit ${customer.fullName}`}>
+                      Edit
+                    </Link>
+                    <button
+                      type="button"
+                      className="button-danger"
+                      aria-label={`Delete ${customer.fullName}`}
+                      disabled={deleting}
+                      onClick={() => {
+                        setActionError(null)
+                        setPendingDelete(customer)
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
       )}
 
       {page !== null && (

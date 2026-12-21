@@ -7,6 +7,7 @@ import { StatusBadge } from '../customers/VisitTimeline'
 import { STATUS_LABELS } from '../workorders/statusLabels'
 import { orderVehicleLabel } from '../workorders/vehicleLabel'
 import { listWorkOrders } from '../workorders/workOrdersApi'
+import { TableScroll } from '../../layout/TableScroll'
 
 export const MY_ORDERS_PAGE_SIZE = 20
 
@@ -79,36 +80,38 @@ export function MyOrdersPage() {
       )}
       {page !== null && page.content.length > 0 && (
         <>
-          <table className="data-table" aria-labelledby="my-orders-title">
-            <thead>
-              <tr>
-                <th scope="col">Order</th>
-                <th scope="col">Intake</th>
-                <th scope="col">Status</th>
-                <th scope="col">Vehicle</th>
-                <th scope="col">Customer</th>
-                <th scope="col">Complaint</th>
-              </tr>
-            </thead>
-            <tbody>
-              {page.content.map((order) => (
-                <tr key={order.id}>
-                  <td>
-                    <Link to={`/mechanic/orders/${String(order.id)}`}>Order #{order.id}</Link>
-                  </td>
-                  <td>
-                    <time dateTime={order.intakeDate}>{new Date(order.intakeDate).toLocaleString()}</time>
-                  </td>
-                  <td>
-                    <StatusBadge status={order.status} />
-                  </td>
-                  <td>{orderVehicleLabel(order.vehicle)}</td>
-                  <td>{order.customer.fullName}</td>
-                  <td>{order.complaint}</td>
+          <TableScroll>
+            <table className="data-table" aria-labelledby="my-orders-title">
+              <thead>
+                <tr>
+                  <th scope="col">Order</th>
+                  <th scope="col">Intake</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Vehicle</th>
+                  <th scope="col">Customer</th>
+                  <th scope="col">Complaint</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {page.content.map((order) => (
+                  <tr key={order.id}>
+                    <td>
+                      <Link to={`/mechanic/orders/${String(order.id)}`}>Order #{order.id}</Link>
+                    </td>
+                    <td>
+                      <time dateTime={order.intakeDate}>{new Date(order.intakeDate).toLocaleString()}</time>
+                    </td>
+                    <td>
+                      <StatusBadge status={order.status} />
+                    </td>
+                    <td>{orderVehicleLabel(order.vehicle)}</td>
+                    <td>{order.customer.fullName}</td>
+                    <td>{order.complaint}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableScroll>
           {page.totalPages > 1 && (
             <Pagination
               pageNumber={pageNumber}

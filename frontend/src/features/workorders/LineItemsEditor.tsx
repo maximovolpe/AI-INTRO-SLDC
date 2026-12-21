@@ -31,6 +31,7 @@ import {
   type PartOption,
   type WorkOrderDetail,
 } from './workOrdersApi'
+import { TableScroll } from '../../layout/TableScroll'
 
 type PriceList = { services: RepairService[]; parts: PartOption[] } | { error: string }
 
@@ -149,40 +150,42 @@ export function LineItemsEditor({ order, role, onSaved }: LineItemsEditorProps) 
       {draft.lines.length === 0 ? (
         <p>No services or parts yet.</p>
       ) : (
-        <table className="data-table" aria-label="Line items">
-          <thead>
-            <tr>
-              <th scope="col">Type</th>
-              <th scope="col">Code</th>
-              <th scope="col">Name</th>
-              <th scope="col">Quantity</th>
-              <th scope="col">Unit price</th>
-              <th scope="col">Line total</th>
-              {editable && (
-                <th scope="col">
-                  <span className="visually-hidden">Actions</span>
-                </th>
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {draft.lines.map((line) => (
-              <LineRow
-                key={line.key}
-                line={line}
-                editable={editable}
-                override={override}
-                standardHours={standardHoursOf(line)}
-                onChange={(change) => {
-                  setDraft((previous) => changeLine(previous, line.key, change))
-                }}
-                onRemove={() => {
-                  setDraft((previous) => removeLine(previous, line.key))
-                }}
-              />
-            ))}
-          </tbody>
-        </table>
+        <TableScroll>
+          <table className="data-table" aria-label="Line items">
+            <thead>
+              <tr>
+                <th scope="col">Type</th>
+                <th scope="col">Code</th>
+                <th scope="col">Name</th>
+                <th scope="col">Quantity</th>
+                <th scope="col">Unit price</th>
+                <th scope="col">Line total</th>
+                {editable && (
+                  <th scope="col">
+                    <span className="visually-hidden">Actions</span>
+                  </th>
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {draft.lines.map((line) => (
+                <LineRow
+                  key={line.key}
+                  line={line}
+                  editable={editable}
+                  override={override}
+                  standardHours={standardHoursOf(line)}
+                  onChange={(change) => {
+                    setDraft((previous) => changeLine(previous, line.key, change))
+                  }}
+                  onRemove={() => {
+                    setDraft((previous) => removeLine(previous, line.key))
+                  }}
+                />
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
       )}
 
       <div className="order-totals">

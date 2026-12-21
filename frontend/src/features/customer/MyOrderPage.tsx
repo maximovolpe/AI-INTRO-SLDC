@@ -11,6 +11,7 @@ import { formatCents } from '../workorders/money'
 import { centsOf } from '../workorders/paymentRules'
 import { orderVehicleLabel } from '../workorders/vehicleLabel'
 import { getMyOrder, listMyPayments, type CustomerOrderDetail } from './portalApi'
+import { TableScroll } from '../../layout/TableScroll'
 
 export const MY_PAYMENTS_PAGE_SIZE = 10
 
@@ -49,24 +50,26 @@ function MyPayments({ orderId }: { orderId: number }) {
       )}
       {page !== null && !loading && page.content.length === 0 && <p>No payments yet.</p>}
       {page !== null && page.content.length > 0 && (
-        <table className="data-table" aria-labelledby="my-payments-title">
-          <thead>
-            <tr>
-              <th scope="col">Paid at</th>
-              <th scope="col">Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            {page.content.map((payment) => (
-              <tr key={payment.id}>
-                <td>
-                  <time dateTime={payment.paidAt}>{new Date(payment.paidAt).toLocaleString()}</time>
-                </td>
-                <td>{moneyText(payment.amount)}</td>
+        <TableScroll>
+          <table className="data-table" aria-labelledby="my-payments-title">
+            <thead>
+              <tr>
+                <th scope="col">Paid at</th>
+                <th scope="col">Amount</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {page.content.map((payment) => (
+                <tr key={payment.id}>
+                  <td>
+                    <time dateTime={payment.paidAt}>{new Date(payment.paidAt).toLocaleString()}</time>
+                  </td>
+                  <td>{moneyText(payment.amount)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
       )}
       {page !== null && page.totalPages > 1 && (
         <Pagination
@@ -110,30 +113,32 @@ function OrderView({ order }: { order: CustomerOrderDetail }) {
         {order.lineItems.length === 0 ? (
           <p>No services or parts yet.</p>
         ) : (
-          <table className="data-table" aria-labelledby="my-items-title">
-            <thead>
-              <tr>
-                <th scope="col">Type</th>
-                <th scope="col">Code</th>
-                <th scope="col">Name</th>
-                <th scope="col">Quantity</th>
-                <th scope="col">Unit price</th>
-                <th scope="col">Line total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {order.lineItems.map((line) => (
-                <tr key={line.id}>
-                  <td>{line.kind === 'SERVICE' ? 'Service' : 'Part'}</td>
-                  <td>{line.code}</td>
-                  <td>{line.name}</td>
-                  <td>{quantityText(line.quantity)}</td>
-                  <td>{moneyText(line.unitPrice)}</td>
-                  <td>{moneyText(line.lineTotal)}</td>
+          <TableScroll>
+            <table className="data-table" aria-labelledby="my-items-title">
+              <thead>
+                <tr>
+                  <th scope="col">Type</th>
+                  <th scope="col">Code</th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Quantity</th>
+                  <th scope="col">Unit price</th>
+                  <th scope="col">Line total</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {order.lineItems.map((line) => (
+                  <tr key={line.id}>
+                    <td>{line.kind === 'SERVICE' ? 'Service' : 'Part'}</td>
+                    <td>{line.code}</td>
+                    <td>{line.name}</td>
+                    <td>{quantityText(line.quantity)}</td>
+                    <td>{moneyText(line.unitPrice)}</td>
+                    <td>{moneyText(line.lineTotal)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableScroll>
         )}
         <p>
           <strong>Total: {moneyText(order.total)}</strong>

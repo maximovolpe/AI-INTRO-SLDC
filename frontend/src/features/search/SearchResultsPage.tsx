@@ -4,6 +4,7 @@ import { Pagination } from '../../layout/Pagination'
 import { errorMessage, pageNumberFrom } from '../../layout/usePagedList'
 import { isSearchable, search, SEARCH_MAX_LENGTH, SEARCH_MIN_LENGTH, type SearchResponse } from './searchApi'
 import { PHONE_MATCH_HINT, SEARCH_PAGE_SIZE, searchPath } from './searchParams'
+import { TableScroll } from '../../layout/TableScroll'
 
 type LoadResult = { key: string; response: SearchResponse } | { key: string; error: string }
 
@@ -121,26 +122,28 @@ function SearchResults({ text, response, pageNumber, onPage }: SearchResultsProp
         {customers.content.length === 0 ? (
           <p>{customers.totalElements === 0 ? 'No customers match.' : 'No more customers on this page.'}</p>
         ) : (
-          <table className="data-table" aria-labelledby="customer-results-title">
-            <thead>
-              <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Phone</th>
-                <th scope="col">Email</th>
-              </tr>
-            </thead>
-            <tbody>
-              {customers.content.map((customer) => (
-                <tr key={customer.id}>
-                  <td>
-                    <Link to={`/customers/${String(customer.id)}`}>{customer.fullName}</Link>
-                  </td>
-                  <td>{customer.phone}</td>
-                  <td>{customer.email ?? ''}</td>
+          <TableScroll>
+            <table className="data-table" aria-labelledby="customer-results-title">
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Phone</th>
+                  <th scope="col">Email</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {customers.content.map((customer) => (
+                  <tr key={customer.id}>
+                    <td>
+                      <Link to={`/customers/${String(customer.id)}`}>{customer.fullName}</Link>
+                    </td>
+                    <td>{customer.phone}</td>
+                    <td>{customer.email ?? ''}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableScroll>
         )}
       </section>
 
@@ -149,30 +152,32 @@ function SearchResults({ text, response, pageNumber, onPage }: SearchResultsProp
         {vehicles.content.length === 0 ? (
           <p>{vehicles.totalElements === 0 ? 'No vehicles match.' : 'No more vehicles on this page.'}</p>
         ) : (
-          <table className="data-table" aria-labelledby="vehicle-results-title">
-            <thead>
-              <tr>
-                <th scope="col">Vehicle</th>
-                <th scope="col">License plate</th>
-                <th scope="col">VIN</th>
-                <th scope="col">Owner</th>
-              </tr>
-            </thead>
-            <tbody>
-              {vehicles.content.map((vehicle) => (
-                <tr key={vehicle.id}>
-                  <td>
-                    <Link to={`/vehicles/${String(vehicle.id)}`}>{vehicleName(vehicle)}</Link>
-                  </td>
-                  <td>{vehicle.licensePlate}</td>
-                  <td>{vehicle.vin}</td>
-                  <td>
-                    <Link to={`/customers/${String(vehicle.customerId)}`}>{vehicle.ownerName}</Link>
-                  </td>
+          <TableScroll>
+            <table className="data-table" aria-labelledby="vehicle-results-title">
+              <thead>
+                <tr>
+                  <th scope="col">Vehicle</th>
+                  <th scope="col">License plate</th>
+                  <th scope="col">VIN</th>
+                  <th scope="col">Owner</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {vehicles.content.map((vehicle) => (
+                  <tr key={vehicle.id}>
+                    <td>
+                      <Link to={`/vehicles/${String(vehicle.id)}`}>{vehicleName(vehicle)}</Link>
+                    </td>
+                    <td>{vehicle.licensePlate}</td>
+                    <td>{vehicle.vin}</td>
+                    <td>
+                      <Link to={`/customers/${String(vehicle.customerId)}`}>{vehicle.ownerName}</Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableScroll>
         )}
       </section>
 

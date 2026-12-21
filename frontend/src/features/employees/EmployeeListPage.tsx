@@ -12,6 +12,7 @@ import {
   type EmployeeFilter,
   type StaffRole,
 } from './employeesApi'
+import { TableScroll } from '../../layout/TableScroll'
 
 export const EMPLOYEE_PAGE_SIZE = 20
 
@@ -137,52 +138,54 @@ export function EmployeeListPage() {
       )}
 
       {page !== null && page.content.length > 0 && (
-        <table className="data-table" aria-labelledby="employees-title">
-          <thead>
-            <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Role</th>
-              <th scope="col">Hourly rate</th>
-              <th scope="col">Specialization</th>
-              <th scope="col">State</th>
-              <th scope="col">Login</th>
-              <th scope="col">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {page.content.map((employee) => (
-              <tr key={employee.id}>
-                <td>{employee.fullName}</td>
-                <td>{ROLE_LABELS[employee.role]}</td>
-                <td>{formatAmount(employee.hourlyRate)}</td>
-                <td>{employee.specialization ?? '-'}</td>
-                <td>{employee.active ? 'Active' : 'Inactive'}</td>
-                <td>
-                  {employee.account === null
-                    ? 'None'
-                    : `${employee.account.username}${employee.account.enabled ? '' : ' (disabled)'}`}
-                </td>
-                <td className="row-actions">
-                  <Link to={`/employees/${String(employee.id)}/edit`} aria-label={`Edit ${employee.fullName}`}>
-                    Edit
-                  </Link>
-                  {employee.account !== null && (employee.account.enabled || employee.active) && (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      aria-label={`${employee.account.enabled ? 'Disable' : 'Enable'} login of ${employee.fullName}`}
-                      onClick={() => {
-                        void toggleLogin(employee)
-                      }}
-                    >
-                      {employee.account.enabled ? 'Disable login' : 'Enable login'}
-                    </button>
-                  )}
-                </td>
+        <TableScroll>
+          <table className="data-table" aria-labelledby="employees-title">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Role</th>
+                <th scope="col">Hourly rate</th>
+                <th scope="col">Specialization</th>
+                <th scope="col">State</th>
+                <th scope="col">Login</th>
+                <th scope="col">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {page.content.map((employee) => (
+                <tr key={employee.id}>
+                  <td>{employee.fullName}</td>
+                  <td>{ROLE_LABELS[employee.role]}</td>
+                  <td>{formatAmount(employee.hourlyRate)}</td>
+                  <td>{employee.specialization ?? '-'}</td>
+                  <td>{employee.active ? 'Active' : 'Inactive'}</td>
+                  <td>
+                    {employee.account === null
+                      ? 'None'
+                      : `${employee.account.username}${employee.account.enabled ? '' : ' (disabled)'}`}
+                  </td>
+                  <td className="row-actions">
+                    <Link to={`/employees/${String(employee.id)}/edit`} aria-label={`Edit ${employee.fullName}`}>
+                      Edit
+                    </Link>
+                    {employee.account !== null && (employee.account.enabled || employee.active) && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        aria-label={`${employee.account.enabled ? 'Disable' : 'Enable'} login of ${employee.fullName}`}
+                        onClick={() => {
+                          void toggleLogin(employee)
+                        }}
+                      >
+                        {employee.account.enabled ? 'Disable login' : 'Enable login'}
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
       )}
 
       {page !== null && (

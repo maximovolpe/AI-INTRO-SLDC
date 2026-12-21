@@ -5,6 +5,7 @@ import { Pagination } from '../../layout/Pagination'
 import { pageNumberFrom, usePagedList } from '../../layout/usePagedList'
 import { listVehicles } from '../vehicles/vehiclesApi'
 import { NoCustomerRecord } from './CustomerOrdersPage'
+import { TableScroll } from '../../layout/TableScroll'
 
 export const MY_VEHICLES_PAGE_SIZE = 20
 
@@ -34,31 +35,33 @@ function VehicleList({ customerId }: { customerId: number }) {
       )}
       {page !== null && !loading && vehicles.length === 0 && <p>No vehicles are registered under your name.</p>}
       {page !== null && vehicles.length > 0 && (
-        <table className="data-table" aria-labelledby="my-vehicles-title">
-          <thead>
-            <tr>
-              <th scope="col">Vehicle</th>
-              <th scope="col">License plate</th>
-              <th scope="col">VIN</th>
-              <th scope="col">Mileage</th>
-              <th scope="col">Colour</th>
-            </tr>
-          </thead>
-          <tbody>
-            {vehicles.map((vehicle) => (
-              <tr key={vehicle.id}>
-                <td>
-                  {vehicle.make} {vehicle.model}
-                  {vehicle.modelYear === null ? '' : ` (${String(vehicle.modelYear)})`}
-                </td>
-                <td>{vehicle.licensePlate}</td>
-                <td>{vehicle.vin}</td>
-                <td>{vehicle.mileage} km</td>
-                <td>{vehicle.color ?? '-'}</td>
+        <TableScroll>
+          <table className="data-table" aria-labelledby="my-vehicles-title">
+            <thead>
+              <tr>
+                <th scope="col">Vehicle</th>
+                <th scope="col">License plate</th>
+                <th scope="col">VIN</th>
+                <th scope="col">Mileage</th>
+                <th scope="col">Colour</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {vehicles.map((vehicle) => (
+                <tr key={vehicle.id}>
+                  <td>
+                    {vehicle.make} {vehicle.model}
+                    {vehicle.modelYear === null ? '' : ` (${String(vehicle.modelYear)})`}
+                  </td>
+                  <td>{vehicle.licensePlate}</td>
+                  <td>{vehicle.vin}</td>
+                  <td>{vehicle.mileage} km</td>
+                  <td>{vehicle.color ?? '-'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
       )}
       {page !== null && page.totalPages > 1 && (
         <Pagination

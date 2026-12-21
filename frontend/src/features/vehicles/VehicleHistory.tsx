@@ -4,6 +4,7 @@ import { ApiError } from '../../api/errors'
 import type { PageResponse } from '../../api/types'
 import { StatusBadge } from '../customers/VisitTimeline'
 import { listVehicleOrders, type VehicleOrder } from './vehiclesApi'
+import { TableScroll } from '../../layout/TableScroll'
 
 export const HISTORY_PAGE_SIZE = 10
 
@@ -70,39 +71,41 @@ export function VehicleHistory({ vehicleId }: { vehicleId: number }) {
     const { page } = current
     content = (
       <>
-        <table className="data-table" aria-labelledby="history-title">
-          <thead>
-            <tr>
-              <th scope="col">Order</th>
-              <th scope="col">Intake</th>
-              <th scope="col">Status</th>
-              <th scope="col">Customer</th>
-              <th scope="col">Complaint</th>
-              <th scope="col">Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {page.content.map((order) => (
-              <tr key={order.id}>
-                <td>
-                  <Link to={`/work-orders/${String(order.id)}`}>Order #{order.id}</Link>
-                </td>
-                <td>
-                  <time dateTime={order.intakeDate}>{formatIntake(order.intakeDate)}</time>
-                </td>
-                <td>
-                  <StatusBadge status={order.status} />
-                </td>
-                <td>
-                  <Link to={`/customers/${String(order.customer.id)}`}>{order.customer.fullName}</Link>
-                  {order.customer.deleted ? ' (deleted)' : ''}
-                </td>
-                <td>{order.complaint}</td>
-                <td>{order.total.toFixed(2)}</td>
+        <TableScroll>
+          <table className="data-table" aria-labelledby="history-title">
+            <thead>
+              <tr>
+                <th scope="col">Order</th>
+                <th scope="col">Intake</th>
+                <th scope="col">Status</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Complaint</th>
+                <th scope="col">Total</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {page.content.map((order) => (
+                <tr key={order.id}>
+                  <td>
+                    <Link to={`/work-orders/${String(order.id)}`}>Order #{order.id}</Link>
+                  </td>
+                  <td>
+                    <time dateTime={order.intakeDate}>{formatIntake(order.intakeDate)}</time>
+                  </td>
+                  <td>
+                    <StatusBadge status={order.status} />
+                  </td>
+                  <td>
+                    <Link to={`/customers/${String(order.customer.id)}`}>{order.customer.fullName}</Link>
+                    {order.customer.deleted ? ' (deleted)' : ''}
+                  </td>
+                  <td>{order.complaint}</td>
+                  <td>{order.total.toFixed(2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
         <nav aria-label="Work order pages" className="pagination">
           <button
             type="button"
