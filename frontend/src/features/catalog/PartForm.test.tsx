@@ -11,7 +11,7 @@ function serveEmptyList() {
 }
 
 async function fillPart(user: RenderAppResult['user']) {
-  await user.type(screen.getByLabelText('SKU'), 'filter-01')
+  await user.type(await screen.findByLabelText('SKU'), 'filter-01')
   await user.type(screen.getByLabelText('Name'), 'Oil filter')
   await user.type(screen.getByLabelText('Purchase price'), '4.20')
   await user.type(screen.getByLabelText('Sale price'), '9')
@@ -30,7 +30,7 @@ describe('PartForm', () => {
     signInAs('admin')
     const { user, currentUrl } = renderApp('/parts/new')
 
-    expect(screen.getByLabelText('Purchase price')).toHaveAccessibleDescription(
+    expect(await screen.findByLabelText('Purchase price')).toHaveAccessibleDescription(
       'What the shop pays; visible to administrators only.',
     )
     await fillPart(user)
@@ -45,7 +45,7 @@ describe('PartForm', () => {
     signInAs('admin')
     const { user } = renderApp('/parts/new')
 
-    await user.type(screen.getByLabelText('SKU'), 'F1')
+    await user.type(await screen.findByLabelText('SKU'), 'F1')
     await user.type(screen.getByLabelText('Name'), 'Filter')
     await user.type(screen.getByLabelText('Purchase price'), '-1')
     await user.type(screen.getByLabelText('Sale price'), 'abc')

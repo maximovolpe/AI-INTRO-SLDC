@@ -1,32 +1,40 @@
-import type { ReactNode } from 'react'
+import { lazy, type ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import type { Role } from '../api/types'
 import { LoginPage } from '../auth/LoginPage'
 import { RequireRole } from '../auth/RequireRole'
 import { useAuth } from '../auth/useAuth'
-import { EditPartPage, NewPartPage } from '../features/catalog/PartForm'
-import { PartsPage } from '../features/catalog/PartsPage'
-import { EditServicePage, NewServicePage } from '../features/catalog/ServiceForm'
-import { ServicesPage } from '../features/catalog/ServicesPage'
-import { AuditLogPage } from '../features/audit/AuditLogPage'
-import { CustomerOrdersPage } from '../features/customer/CustomerOrdersPage'
-import { MyOrderPage } from '../features/customer/MyOrderPage'
-import { MyVehiclesPage } from '../features/customer/MyVehiclesPage'
-import { MechanicOrderPage } from '../features/mechanic/MechanicOrderPage'
-import { MyOrdersPage } from '../features/mechanic/MyOrdersPage'
-import { CustomerCardPage } from '../features/customers/CustomerCardPage'
-import { EditCustomerPage, NewCustomerPage } from '../features/customers/CustomerForm'
-import { CustomerListPage } from '../features/customers/CustomerListPage'
-import { SearchResultsPage } from '../features/search/SearchResultsPage'
-import { VehicleCardPage } from '../features/vehicles/VehicleCardPage'
-import { EditEmployeePage, NewEmployeePage } from '../features/employees/EmployeeForm'
-import { EmployeeListPage } from '../features/employees/EmployeeListPage'
-import { EditVehiclePage, NewVehiclePage } from '../features/vehicles/VehicleForm'
-import { NewWorkOrderPage, WorkOrderPage } from '../features/workorders/WorkOrderFormPage'
-import { WorkOrderListPage } from '../features/workorders/WorkOrderListPage'
 import { AppShell } from './AppShell'
 import { homePathFor, NAV_ITEMS } from './navigation'
 import { PlaceholderPage } from './PlaceholderPage'
+
+/** Each screen is its own chunk, loaded when its route is first visited (AppShell shows a loading message meanwhile). */
+const EditPartPage = lazy(() => import('../features/catalog/PartForm').then((module) => ({ default: module.EditPartPage })))
+const NewPartPage = lazy(() => import('../features/catalog/PartForm').then((module) => ({ default: module.NewPartPage })))
+const PartsPage = lazy(() => import('../features/catalog/PartsPage').then((module) => ({ default: module.PartsPage })))
+const EditServicePage = lazy(() => import('../features/catalog/ServiceForm').then((module) => ({ default: module.EditServicePage })))
+const NewServicePage = lazy(() => import('../features/catalog/ServiceForm').then((module) => ({ default: module.NewServicePage })))
+const ServicesPage = lazy(() => import('../features/catalog/ServicesPage').then((module) => ({ default: module.ServicesPage })))
+const AuditLogPage = lazy(() => import('../features/audit/AuditLogPage').then((module) => ({ default: module.AuditLogPage })))
+const CustomerOrdersPage = lazy(() => import('../features/customer/CustomerOrdersPage').then((module) => ({ default: module.CustomerOrdersPage })))
+const MyOrderPage = lazy(() => import('../features/customer/MyOrderPage').then((module) => ({ default: module.MyOrderPage })))
+const MyVehiclesPage = lazy(() => import('../features/customer/MyVehiclesPage').then((module) => ({ default: module.MyVehiclesPage })))
+const MechanicOrderPage = lazy(() => import('../features/mechanic/MechanicOrderPage').then((module) => ({ default: module.MechanicOrderPage })))
+const MyOrdersPage = lazy(() => import('../features/mechanic/MyOrdersPage').then((module) => ({ default: module.MyOrdersPage })))
+const CustomerCardPage = lazy(() => import('../features/customers/CustomerCardPage').then((module) => ({ default: module.CustomerCardPage })))
+const EditCustomerPage = lazy(() => import('../features/customers/CustomerForm').then((module) => ({ default: module.EditCustomerPage })))
+const NewCustomerPage = lazy(() => import('../features/customers/CustomerForm').then((module) => ({ default: module.NewCustomerPage })))
+const CustomerListPage = lazy(() => import('../features/customers/CustomerListPage').then((module) => ({ default: module.CustomerListPage })))
+const SearchResultsPage = lazy(() => import('../features/search/SearchResultsPage').then((module) => ({ default: module.SearchResultsPage })))
+const VehicleCardPage = lazy(() => import('../features/vehicles/VehicleCardPage').then((module) => ({ default: module.VehicleCardPage })))
+const EditEmployeePage = lazy(() => import('../features/employees/EmployeeForm').then((module) => ({ default: module.EditEmployeePage })))
+const NewEmployeePage = lazy(() => import('../features/employees/EmployeeForm').then((module) => ({ default: module.NewEmployeePage })))
+const EmployeeListPage = lazy(() => import('../features/employees/EmployeeListPage').then((module) => ({ default: module.EmployeeListPage })))
+const EditVehiclePage = lazy(() => import('../features/vehicles/VehicleForm').then((module) => ({ default: module.EditVehiclePage })))
+const NewVehiclePage = lazy(() => import('../features/vehicles/VehicleForm').then((module) => ({ default: module.NewVehiclePage })))
+const NewWorkOrderPage = lazy(() => import('../features/workorders/WorkOrderFormPage').then((module) => ({ default: module.NewWorkOrderPage })))
+const WorkOrderPage = lazy(() => import('../features/workorders/WorkOrderFormPage').then((module) => ({ default: module.WorkOrderPage })))
+const WorkOrderListPage = lazy(() => import('../features/workorders/WorkOrderListPage').then((module) => ({ default: module.WorkOrderListPage })))
 
 function HomeRedirect() {
   const { user } = useAuth()

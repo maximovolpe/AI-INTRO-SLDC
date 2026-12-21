@@ -11,7 +11,7 @@ function serveEmptyList() {
 }
 
 async function fillMechanic(user: RenderAppResult['user'], password: string) {
-  await user.type(screen.getByLabelText('Full name'), 'Mike Brown')
+  await user.type(await screen.findByLabelText('Full name'), 'Mike Brown')
   await user.type(screen.getByLabelText('Hourly rate'), '42.50')
   await user.type(screen.getByLabelText('Specialization (optional)'), 'Brakes')
   await user.type(screen.getByLabelText('Username'), 'mike')
@@ -38,7 +38,7 @@ describe('EmployeeForm', () => {
     signInAs('admin')
     const { user, currentUrl } = renderApp('/employees/new')
 
-    expect(screen.getByLabelText('Role')).toHaveValue('MECHANIC')
+    expect(await screen.findByLabelText('Role')).toHaveValue('MECHANIC')
     expect(screen.getByLabelText('Create a login now')).toBeChecked()
     await fillMechanic(user, 'secret-pass-1')
     await user.click(screen.getByRole('button', { name: 'Create employee' }))
@@ -68,7 +68,7 @@ describe('EmployeeForm', () => {
     signInAs('admin')
     const { user } = renderApp('/employees/new')
 
-    await user.type(screen.getByLabelText('Full name'), 'Ada Admin')
+    await user.type(await screen.findByLabelText('Full name'), 'Ada Admin')
     await user.selectOptions(screen.getByLabelText('Role'), 'Administrator')
     await user.type(screen.getByLabelText('Hourly rate'), '0')
     await user.click(screen.getByLabelText('Create a login now'))

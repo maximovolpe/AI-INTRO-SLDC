@@ -60,7 +60,7 @@ describe('MyOrderPage', () => {
     renderApp('/portal/orders/31')
 
     expect(await screen.findByRole('heading', { name: 'Order #31' })).toBeInTheDocument()
-    expect(screen.getByText('Ready')).toBeInTheDocument()
+    expect(await screen.findByText('Ready')).toBeInTheDocument()
     expect(screen.getByText('Seat Ibiza (2020), CAR-009')).toBeInTheDocument()
     expect(screen.getByText('Mike Brown')).toBeInTheDocument()
 

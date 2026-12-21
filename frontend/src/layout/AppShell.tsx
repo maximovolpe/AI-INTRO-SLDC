@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { SearchBox } from '../features/search/SearchBox'
@@ -37,7 +38,9 @@ export function AppShell() {
       </header>
       {/* tabIndex -1 lets the skip link move keyboard focus here without adding a tab stop. */}
       <main id="main-content" className="app-main" tabIndex={-1}>
-        <Outlet />
+        <Suspense fallback={<p role="status">Loading...</p>}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   )

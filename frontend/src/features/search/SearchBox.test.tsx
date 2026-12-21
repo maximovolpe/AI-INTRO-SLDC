@@ -88,7 +88,7 @@ describe('SearchBox', () => {
     expect(currentUrl()).toBe('/search?q=Bob')
   })
 
-  it('is shown to an administrator only', () => {
+  it('is shown to an administrator only', async () => {
     signInAs('admin')
     const { unmount } = renderApp('/')
     expect(searchBox()).toBeInTheDocument()
@@ -96,13 +96,13 @@ describe('SearchBox', () => {
 
     signInAs('mechanic')
     const mechanic = renderApp('/')
-    expect(screen.getByRole('heading', { name: 'My work orders' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'My work orders' })).toBeInTheDocument()
     expect(screen.queryByRole('search')).not.toBeInTheDocument()
     mechanic.unmount()
 
     signInAs('customer')
     renderApp('/')
-    expect(screen.getByRole('heading', { name: 'My orders' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'My orders' })).toBeInTheDocument()
     expect(screen.queryByRole('search')).not.toBeInTheDocument()
   })
 })

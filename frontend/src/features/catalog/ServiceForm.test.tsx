@@ -25,7 +25,7 @@ describe('ServiceForm', () => {
     signInAs('admin')
     const { user, currentUrl } = renderApp('/services/new')
 
-    expect(screen.getByLabelText('Price per job')).toHaveAccessibleDescription(
+    expect(await screen.findByLabelText('Price per job')).toHaveAccessibleDescription(
       'Flat price for the whole job, not per hour.',
     )
     expect(screen.getByLabelText('Standard hours (informational)')).toHaveAccessibleDescription(
@@ -48,7 +48,7 @@ describe('ServiceForm', () => {
     signInAs('admin')
     const { user } = renderApp('/services/new')
 
-    await user.type(screen.getByLabelText('Code'), 'oil change')
+    await user.type(await screen.findByLabelText('Code'), 'oil change')
     await user.type(screen.getByLabelText('Price per job'), '49.999')
     await user.type(screen.getByLabelText('Standard hours (informational)'), '0')
     await user.click(screen.getByRole('button', { name: 'Create service' }))
@@ -84,7 +84,7 @@ describe('ServiceForm', () => {
     signInAs('admin')
     const { user } = renderApp('/services/new')
 
-    await user.type(screen.getByLabelText('Code'), 'OIL')
+    await user.type(await screen.findByLabelText('Code'), 'OIL')
     await user.type(screen.getByLabelText('Name'), 'Oil change')
     await user.type(screen.getByLabelText('Price per job'), '49.90')
     await user.type(screen.getByLabelText('Standard hours (informational)'), '1')
@@ -115,7 +115,7 @@ describe('ServiceForm', () => {
     signInAs('admin')
     const { user, currentUrl } = renderApp('/services/new')
 
-    await user.type(screen.getByLabelText('Code'), 'oil')
+    await user.type(await screen.findByLabelText('Code'), 'oil')
     await user.type(screen.getByLabelText('Name'), 'Oil change')
     await user.type(screen.getByLabelText('Price per job'), '49')
     await user.type(screen.getByLabelText('Standard hours (informational)'), '1')

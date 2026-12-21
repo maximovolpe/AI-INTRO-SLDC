@@ -25,7 +25,7 @@ describe('NewCustomerPage', () => {
     signInAs('admin')
     const { user } = renderApp('/customers/new')
 
-    await user.type(screen.getByLabelText('Full name'), '  Ann Smith ')
+    await user.type(await screen.findByLabelText('Full name'), '  Ann Smith ')
     await user.type(screen.getByLabelText('Phone'), '+372 555-1234')
     await user.type(screen.getByLabelText('Email (optional)'), 'ann@example.com')
     await user.click(screen.getByRole('button', { name: 'Create customer' }))
@@ -52,7 +52,7 @@ describe('NewCustomerPage', () => {
     signInAs('admin')
     const { user } = renderApp('/customers/new')
 
-    await user.type(screen.getByLabelText('Full name'), 'Ann Smith')
+    await user.type(await screen.findByLabelText('Full name'), 'Ann Smith')
     await user.type(screen.getByLabelText('Phone'), '+3725551234')
     await user.type(screen.getByLabelText('Email (optional)'), 'ann@example.com')
     await user.click(screen.getByRole('button', { name: 'Create customer' }))
@@ -74,7 +74,7 @@ describe('NewCustomerPage', () => {
     signInAs('admin')
     const { user } = renderApp('/customers/new')
 
-    await user.type(screen.getByLabelText('Phone'), '12')
+    await user.type(await screen.findByLabelText('Phone'), '12')
     await user.type(screen.getByLabelText('Email (optional)'), 'not-an-email')
     await user.click(screen.getByRole('button', { name: 'Create customer' }))
 

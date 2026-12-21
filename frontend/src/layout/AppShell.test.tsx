@@ -24,30 +24,30 @@ function navigationLabels(): string[] {
 }
 
 describe('AppShell navigation', () => {
-  it('shows the administration entries to an ADMIN', () => {
+  it('shows the administration entries to an ADMIN', async () => {
     signInAs('admin')
     renderApp('/')
 
     expect(navigationLabels()).toEqual(['Work orders', 'Customers', 'Services', 'Parts', 'Employees', 'Audit log'])
-    expect(screen.getByRole('heading', { name: 'Work orders' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Work orders' })).toBeInTheDocument()
     expect(screen.getByText('admin (Administrator)')).toBeInTheDocument()
   })
 
-  it('shows only the assigned work to a MECHANIC', () => {
+  it('shows only the assigned work to a MECHANIC', async () => {
     signInAs('mechanic')
     renderApp('/')
 
     expect(navigationLabels()).toEqual(['My work orders'])
-    expect(screen.getByRole('heading', { name: 'My work orders' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'My work orders' })).toBeInTheDocument()
     expect(screen.getByText('mike (Mechanic)')).toBeInTheDocument()
   })
 
-  it('shows only their own orders and vehicles to a CUSTOMER', () => {
+  it('shows only their own orders and vehicles to a CUSTOMER', async () => {
     signInAs('customer')
     renderApp('/')
 
     expect(navigationLabels()).toEqual(['My orders', 'My vehicles'])
-    expect(screen.getByRole('heading', { name: 'My orders' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'My orders' })).toBeInTheDocument()
     expect(screen.getByText('carla (Customer)')).toBeInTheDocument()
   })
 
@@ -65,7 +65,7 @@ describe('AppShell navigation', () => {
 
     await user.click(screen.getByRole('link', { name: 'Employees' }))
 
-    expect(screen.getByRole('heading', { name: 'Employees' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Employees' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Employees' })).toHaveAttribute('aria-current', 'page')
   })
 
