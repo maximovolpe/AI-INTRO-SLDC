@@ -541,7 +541,7 @@ button:disabled {
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: var(--space-3) var(--space-4);
   margin-bottom: var(--space-4);
   padding: var(--space-3) var(--space-4);
