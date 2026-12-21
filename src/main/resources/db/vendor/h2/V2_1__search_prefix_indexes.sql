@@ -1,0 +1,4 @@
+-- H2 counterpart of db/vendor/postgresql/V2_1__search_prefix_indexes.sql (Increment 25). Intentionally empty: H2
+-- answers "column LIKE 'value%'" from the ordinary indexes of V1 (idx_vehicle_license_plate, uk_vehicle_vin,
+-- idx_customer_phone), and the PostgreSQL pattern operator class does not exist in H2. The file exists so that the
+-- schema history has the same versions on both databases.

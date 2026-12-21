@@ -26,6 +26,7 @@ paths:
 
 - Location `src/main/resources/db/migration`, named `V<n>__<snake_case_description>.sql`. A migration that has been merged is immutable: fix mistakes with a new version, never by editing an old one.
 - Portable SQL only (it must run on PostgreSQL and on H2 in PostgreSQL mode): no PostgreSQL-only types or functions, no `CREATE INDEX CONCURRENTLY`.
+- Exception: collation-specific indexes (for example `varchar_pattern_ops` for prefix search) may live in `db/vendor/postgresql/`, paired with a same-version file in `db/vendor/h2/` (empty if H2 needs nothing) so both databases keep the same migration history.
 - Money columns are `NUMERIC(12,2)`. Foreign keys, `NOT NULL`, `UNIQUE` and `CHECK` constraints are declared in SQL, not left to the application.
 - Required indexes: VIN, license plate and phone (see `TASK.md` §5). VIN is unique including soft-deleted rows.
 - Every migration is covered by a migration test that runs it against the test database and asserts the objects it creates.

@@ -1,0 +1,22 @@
+# Local development database only. The credentials are development values, never production ones.
+# Override with POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_PORT in the shell or a .env file.
+services:
+  postgres:
+    image: postgres:16
+    container_name: car-repair-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-carrepair}
+      POSTGRES_USER: ${POSTGRES_USER:-carrepair}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-carrepair}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-carrepair} -d $${POSTGRES_DB:-carrepair}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:

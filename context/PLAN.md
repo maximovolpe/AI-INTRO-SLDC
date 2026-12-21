@@ -182,7 +182,7 @@ Status values: `pending` · `in_progress` · `completed` · `blocked`.
 
 ### Increment 1 — Build baseline, configuration, health and layer rules
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** none
 - **Size:** M
 - **Covers:** TC-1, TC-2, TC-4, TC-5, TC-7, BE-8, AC-1
@@ -222,19 +222,19 @@ Status values: `pending` · `in_progress` · `completed` · `blocked`.
 - `Clock` bean; `SecurityFilterChain` bean that Increment 11 replaces.
 
 **Completion criteria**
-- [ ] `./mvnw clean verify` passes; failsafe runs `HealthEndpointIT`, `RequestLoggingIT` and `CarRepairStationApplicationIT`.
-- [ ] `HealthEndpointIT`: `GET /actuator/health` returns 200 `{"status":"UP"}` without credentials; `GET /actuator/env` returns 401 or 404.
-- [ ] `RequestLoggingIT` (with `logging.structured.format.console` set and `OutputCaptureExtension`): a request produces a parseable structured log line containing the request id; the response carries `X-Request-Id`; a client-supplied id matching `[A-Za-z0-9-]{1,64}` is echoed and anything else is replaced.
-- [ ] `ArchitectureTest` passes and fails when a deliberate violation is introduced locally (verified once by the implementer).
-- [ ] `target/site/jacoco/index.html` exists after verify.
-- [ ] `docker compose up -d` plus `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev` starts and health is UP (manual check recorded in PROGRESS.md).
-- [ ] No generated-password warning in the startup log (achieved by the empty `InMemoryUserDetailsManager`).
+- [x] `./mvnw clean verify` passes; failsafe runs `HealthEndpointIT`, `RequestLoggingIT` and `CarRepairStationApplicationIT`.
+- [x] `HealthEndpointIT`: `GET /actuator/health` returns 200 `{"status":"UP"}` without credentials; `GET /actuator/env` returns 401 or 404.
+- [x] `RequestLoggingIT` (with `logging.structured.format.console` set and `OutputCaptureExtension`): a request produces a parseable structured log line containing the request id; the response carries `X-Request-Id`; a client-supplied id matching `[A-Za-z0-9-]{1,64}` is echoed and anything else is replaced.
+- [x] `ArchitectureTest` passes and fails when a deliberate violation is introduced locally (verified once by the implementer).
+- [x] `target/site/jacoco/index.html` exists after verify.
+- [x] `docker compose up -d` plus `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev` starts and health is UP (manual check recorded in PROGRESS.md).
+- [x] No generated-password warning in the startup log (achieved by the empty `InMemoryUserDetailsManager`).
 
 **Notes for implementer** — Do not rely on the default `application.properties` being replaced by a test file of the same name; use the profile file. Test the request id filter with `MockHttpServletRequest` as well as the IT.
 
 ### Increment 2 — Money and order total calculation (domain)
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increment 1
 - **Size:** S
 - **Covers:** BE-3, AC-3, TC-4, TC-5
@@ -260,18 +260,18 @@ Status values: `pending` · `in_progress` · `completed` · `blocked`.
 **Expected outputs** — `OrderTotalCalculator` used by Increments 21, 22, 23; `Money.scale` used for all DTO and entity money values.
 
 **Completion criteria**
-- [ ] `OrderTotalCalculatorTest`: mixed lines with decimal prices (for example whole-number service quantity 2 x 50.00, and part quantities 1.50 x 49.99, 3 x 12.35, 0.25 x 199.99) give the hand-computed total.
-- [ ] Rounding case: 0.333 style inputs round HALF_UP per line and the total equals the sum of the rounded line totals.
-- [ ] Empty list returns `0.00` (scale 2, `compareTo` and `scale()` asserted).
-- [ ] Property-style test: 1,000 seeded random line sets always satisfy `total == sum(lineTotal)`.
-- [ ] Invalid input (null, zero or negative quantity, negative price) throws; `outstanding` handles zero, partial, fully paid and overpaid (negative) cases.
-- [ ] `ArchitectureTest` still passes (no Spring/JPA in `domain`).
+- [x] `OrderTotalCalculatorTest`: mixed lines with decimal prices (for example whole-number service quantity 2 x 50.00, and part quantities 1.50 x 49.99, 3 x 12.35, 0.25 x 199.99) give the hand-computed total.
+- [x] Rounding case: 0.333 style inputs round HALF_UP per line and the total equals the sum of the rounded line totals.
+- [x] Empty list returns `0.00` (scale 2, `compareTo` and `scale()` asserted).
+- [x] Property-style test: 1,000 seeded random line sets always satisfy `total == sum(lineTotal)`.
+- [x] Invalid input (null, zero or negative quantity, negative price) throws; `outstanding` handles zero, partial, fully paid and overpaid (negative) cases.
+- [x] `ArchitectureTest` still passes (no Spring/JPA in `domain`).
 
 **Notes for implementer** — Use `BigDecimal.compareTo` for equality, never `equals`.
 
 ### Increment 3 — State machine I: statuses, roles, forward, cancel, hold
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increment 1
 - **Size:** M
 - **Covers:** SM-1, SM-2, SM-3, TR-1, TR-4, TR-5, TR-6, BE-2, AC-2, TC-4, TC-5
@@ -309,21 +309,21 @@ Edge catalogue implemented here:
 **Expected outputs** — `WorkOrderStateMachine` (plain class, wired as a bean in Increment 23 through a `@Configuration`), `TransitionRule.kind` used for audit action selection, `TransitionRequest.hasPayments` supplied by `TransitionService`.
 
 **Completion criteria**
-- [ ] One test per allowed edge (E1-E3, E5-E9) asserting the returned rule id.
-- [ ] Rejected: skipping (`Appointment->InProgress`, `WorkOrder->Ready`, `InProgress->Paid`, `Ready->Closed`), backward moves without rollback support yet (still `IllegalTransition` until Increment 4), self-transitions, `OnHold->Ready`, `OnHold->Cancelled`, `InProgress->Cancelled`.
-- [ ] Terminal: every transition out of `Closed` and `Cancelled` throws `IllegalTransitionException` for all targets and all roles.
-- [ ] Cancellation with null, empty and whitespace reason throws `MissingReasonException`; with reason succeeds.
-- [ ] Cancellation (E6 and E7) with `hasPayments=true` and a valid reason throws `PreconditionFailedException`; with a missing reason and `hasPayments=true` the `MissingReasonException` wins (documented order).
-- [ ] Role tests: MECHANIC allowed on E2, E3, E8, E9 and rejected (`TransitionForbiddenException`) on E1, E5, E6, E7; CUSTOMER rejected on every existing edge.
-- [ ] E1 without `mechanicAssigned` throws `PreconditionFailedException`.
-- [ ] `isLineItemEditable` table test for all eight statuses; `allowedTransitions` returns the expected set per role.
-- [ ] Test class has no Spring context (runs under surefire in milliseconds).
+- [x] One test per allowed edge (E1-E3, E5-E9) asserting the returned rule id.
+- [x] Rejected: skipping (`Appointment->InProgress`, `WorkOrder->Ready`, `InProgress->Paid`, `Ready->Closed`), backward moves without rollback support yet (still `IllegalTransition` until Increment 4), self-transitions, `OnHold->Ready`, `OnHold->Cancelled`, `InProgress->Cancelled`.
+- [x] Terminal: every transition out of `Closed` and `Cancelled` throws `IllegalTransitionException` for all targets and all roles.
+- [x] Cancellation with null, empty and whitespace reason throws `MissingReasonException`; with reason succeeds.
+- [x] Cancellation (E6 and E7) with `hasPayments=true` and a valid reason throws `PreconditionFailedException`; with a missing reason and `hasPayments=true` the `MissingReasonException` wins (documented order).
+- [x] Role tests: MECHANIC allowed on E2, E3, E8, E9 and rejected (`TransitionForbiddenException`) on E1, E5, E6, E7; CUSTOMER rejected on every existing edge.
+- [x] E1 without `mechanicAssigned` throws `PreconditionFailedException`.
+- [x] `isLineItemEditable` table test for all eight statuses; `allowedTransitions` returns the expected set per role.
+- [x] Test class has no Spring context (runs under surefire in milliseconds).
 
 **Notes for implementer** — Each rule's `description` string is the documentation required by TR-5; a test asserts every rule has a non-blank description and a unique id.
 
 ### Increment 4 — State machine II: payment guard and rollbacks
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increment 3
 - **Size:** S
 - **Covers:** SM-1, TR-2, TR-3, TR-4, TR-5, BE-2, AC-2
@@ -350,18 +350,18 @@ Edge catalogue implemented here:
 **Expected outputs** — Complete, documented edge table of 13 edges; `TransitionKind.ROLLBACK` identifies audit action `STATUS_ROLLBACK`.
 
 **Completion criteria**
-- [ ] `Ready->Paid` succeeds with balance `0.00` and `0` (different scale), is rejected with `100.00`, `0.01`, and a negative balance.
-- [ ] Each rollback R1-R4 succeeds for ADMIN with reason (also when `hasPayments=true`) and fails with null/blank reason (`MissingReasonException`).
-- [ ] Each rollback rejected for MECHANIC and CUSTOMER with `TransitionForbiddenException`.
-- [ ] Rollbacks rejected from `Closed`, `Cancelled`, `Appointment`, `OnHold`; two-step rollbacks (`Paid->InProgress`) rejected.
-- [ ] Matrix test: for ADMIN exactly 13 pairs allowed; for MECHANIC exactly E2, E3, E8, E9; for CUSTOMER none.
-- [ ] `./mvnw clean verify` passes.
+- [x] `Ready->Paid` succeeds with balance `0.00` and `0` (different scale), is rejected with `100.00`, `0.01`, and a negative balance.
+- [x] Each rollback R1-R4 succeeds for ADMIN with reason (also when `hasPayments=true`) and fails with null/blank reason (`MissingReasonException`).
+- [x] Each rollback rejected for MECHANIC and CUSTOMER with `TransitionForbiddenException`.
+- [x] Rollbacks rejected from `Closed`, `Cancelled`, `Appointment`, `OnHold`; two-step rollbacks (`Paid->InProgress`) rejected.
+- [x] Matrix test: for ADMIN exactly 13 pairs allowed; for MECHANIC exactly E2, E3, E8, E9; for CUSTOMER none.
+- [x] `./mvnw clean verify` passes.
 
 **Notes for implementer** — Mechanic attempting a rollback gets 403 (edge exists, role denied); mechanic attempting a nonexistent edge gets 409 (documented order in Architecture Notes).
 
 ### Increment 5 — Schema V1: accounts, employees, customers, vehicles, price list
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increment 1
 - **Size:** M
 - **Covers:** DB-1, DB-2, DM-1, DM-2, DM-5, DM-6, DM-8, TC-2, AC-7
@@ -387,16 +387,16 @@ Tables: `user_account` (username unique, `password_hash`, `role`, `employee_id` 
 **Expected outputs** — Table and column names above are the contract for Increments 6 and 7. Migration files are append-only from now on.
 
 **Completion criteria**
-- [ ] `MigrationV1IT`: all six tables exist after Flyway runs on the test profile.
-- [ ] `MigrationV1IT`: indexes on `vehicle(vin)` (unique), `vehicle(license_plate)`, `customer(phone)` exist (queried by column from metadata, not by name only).
-- [ ] Duplicate VIN, duplicate service code, duplicate SKU, duplicate username and a second account for the same customer or employee inserts fail; negative price and negative mileage inserts fail.
-- [ ] Migration applies cleanly on PostgreSQL from `docker compose` (manual check recorded).
+- [x] `MigrationV1IT`: all six tables exist after Flyway runs on the test profile.
+- [x] `MigrationV1IT`: indexes on `vehicle(vin)` (unique), `vehicle(license_plate)`, `customer(phone)` exist (queried by column from metadata, not by name only).
+- [x] Duplicate VIN, duplicate service code, duplicate SKU, duplicate username and a second account for the same customer or employee inserts fail; negative price and negative mileage inserts fail.
+- [x] Migration applies cleanly on PostgreSQL from `docker compose` (manual check recorded).
 
 **Notes for implementer** — Use `model_year` (reserved-word safe). Keep `deleted` as `BOOLEAN NOT NULL DEFAULT FALSE`.
 
 ### Increment 6 — Customer and Vehicle entities and repositories
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increment 5
 - **Size:** M
 - **Covers:** DM-1, DM-2, DB-3, TC-5
@@ -422,18 +422,18 @@ Tables: `user_account` (username unique, `password_hash`, `role`, `employee_id` 
 **Expected outputs** — Entities and repository method names above; `TestData` builders.
 
 **Completion criteria**
-- [ ] `CustomerVehicleRepositoryIT`: save and load customer with vehicles; VIN uniqueness violation raises `DataIntegrityViolationException`.
-- [ ] Soft-deleted rows are excluded by `findAllByDeletedFalse` but still returned by plain `findById`.
-- [ ] `softDeleteByCustomerId` marks all that customer's vehicles deleted and sets `deleted_at`.
-- [ ] Reassigning a vehicle to another customer persists and the vehicle appears under the new customer only.
-- [ ] Phone, VIN and plate normalisation covered by a pure unit test of the normalisers.
-- [ ] `ddl-auto=validate` passes (mapping equals migration).
+- [x] `CustomerVehicleRepositoryIT`: save and load customer with vehicles; VIN uniqueness violation raises `DataIntegrityViolationException`.
+- [x] Soft-deleted rows are excluded by `findAllByDeletedFalse` but still returned by plain `findById`.
+- [x] `softDeleteByCustomerId` marks all that customer's vehicles deleted and sets `deleted_at`.
+- [x] Reassigning a vehicle to another customer persists and the vehicle appears under the new customer only.
+- [x] Phone, VIN and plate normalisation covered by a pure unit test of the normalisers.
+- [x] `ddl-auto=validate` passes (mapping equals migration).
 
 **Notes for implementer** — Hibernate/JPA entities use Lombok sparingly (no `@Data` on entities).
 
 ### Increment 7 — Price list, employee and account entities
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increment 5
 - **Size:** S
 - **Covers:** DM-5, DM-6, DM-8, TC-5
@@ -455,15 +455,15 @@ Tables: `user_account` (username unique, `password_hash`, `role`, `employee_id` 
 **Expected outputs** — Repository APIs consumed by Increments 11, 13, 14, 17.
 
 **Completion criteria**
-- [ ] IT: save/load each entity; unique `code`, `sku`, `username` violations fail.
-- [ ] IT: account linked to an employee loads with the employee; a CUSTOMER account loads with its customer id.
-- [ ] `ddl-auto=validate` passes.
+- [x] IT: save/load each entity; unique `code`, `sku`, `username` violations fail.
+- [x] IT: account linked to an employee loads with the employee; a CUSTOMER account loads with its customer id.
+- [x] `ddl-auto=validate` passes.
 
 **Notes for implementer** — `UserAccount.passwordHash` never appears in `toString`.
 
 ### Increment 8 — Schema V2: work orders, line items, payments, photos, audit log
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increment 5
 - **Size:** M
 - **Covers:** DB-1, DB-2, DM-3, DM-4, DM-7, DM-9, TC-2, AC-7
@@ -486,16 +486,16 @@ Tables: `work_order` (`customer_id` and `vehicle_id` FKs, `status`, `complaint`,
 **Expected outputs** — Table/column contract for Increment 9. No foreign key from `work_order` to `customer`/`vehicle` uses `ON DELETE CASCADE` (history must survive).
 
 **Completion criteria**
-- [ ] `MigrationV2IT`: five tables and listed indexes exist.
-- [ ] Inserting a line item with both or neither of `service_id`/`part_id` fails; zero quantity and negative unit price fail; zero or negative payment amount fails.
-- [ ] Deleting a customer or vehicle row that has work orders fails (no cascade).
-- [ ] Applies cleanly on PostgreSQL from compose (manual check recorded).
+- [x] `MigrationV2IT`: five tables and listed indexes exist.
+- [x] Inserting a line item with both or neither of `service_id`/`part_id` fails; zero quantity and negative unit price fail; zero or negative payment amount fails.
+- [x] Deleting a customer or vehicle row that has work orders fails (no cascade).
+- [x] Applies cleanly on PostgreSQL from compose (manual check recorded).
 
 **Notes for implementer** — Keep audit values as `VARCHAR`/`TEXT` so any old/new value fits.
 
 ### Increment 9 — Work order, line item, payment, photo and audit entities
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 6, 7, 8
 - **Size:** M
 - **Covers:** DM-3, DM-4, DM-7, DM-9, TC-5
@@ -519,20 +519,20 @@ Tables: `work_order` (`customer_id` and `vehicle_id` FKs, `status`, `complaint`,
 **Expected outputs** — `PaymentRepository.sumAmountByWorkOrderId` returns zero when there are no payments; `existsByWorkOrderId` feeds `TransitionRequest.hasPayments`; `WorkOrderRepository` supports specifications (Increment 20); `findByIdForUpdate` is the mandatory entry point for order mutations in Increments 19, 21, 22, 23.
 
 **Completion criteria**
-- [ ] IT: persist an order with one service line and one part line, reload, values equal incl. scale 2.
-- [ ] IT: payment sum for none/one/many payments (`0.00`, exact sums); `existsByWorkOrderId` true/false.
-- [ ] IT: work order referencing a soft-deleted customer/vehicle still loads with both references.
-- [ ] IT: changing `customer` on a loaded order and flushing does not change `customer_id` in the database.
-- [ ] IT: optimistic-lock conflict (two stale copies) throws `ObjectOptimisticLockingFailureException`.
-- [ ] `WorkOrderLockIT`: while thread A holds `findByIdForUpdate` in an open transaction, thread B calling it blocks until A commits (asserted with latches and a timeout), then sees A's change.
-- [ ] IT: `AuditLogEntry` round trip; the class exposes no mutators (checked by reflection test).
-- [ ] `ddl-auto=validate` passes.
+- [x] IT: persist an order with one service line and one part line, reload, values equal incl. scale 2.
+- [x] IT: payment sum for none/one/many payments (`0.00`, exact sums); `existsByWorkOrderId` true/false.
+- [x] IT: work order referencing a soft-deleted customer/vehicle still loads with both references.
+- [x] IT: changing `customer` on a loaded order and flushing does not change `customer_id` in the database.
+- [x] IT: optimistic-lock conflict (two stale copies) throws `ObjectOptimisticLockingFailureException`.
+- [x] `WorkOrderLockIT`: while thread A holds `findByIdForUpdate` in an open transaction, thread B calling it blocks until A commits (asserted with latches and a timeout), then sees A's change.
+- [x] IT: `AuditLogEntry` round trip; the class exposes no mutators (checked by reflection test).
+- [x] `ddl-auto=validate` passes.
 
 **Notes for implementer** — Lazy associations; DTO mapping happens in services (into `service/dto`) to avoid open-in-view. Set a lock timeout so a broken test fails instead of hanging.
 
 ### Increment 10 — Error model (RFC 7807) and pagination
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 4, 9
 - **Size:** M
 - **Covers:** BE-7, AC-9
@@ -559,17 +559,17 @@ Mappings: validation (`MethodArgumentNotValidException`, `ConstraintViolationExc
 **Expected outputs** — Content type `application/problem+json`; fields `type, title, status, detail, instance, requestId, errors[{field,message}]`; `PageResponse(content, page, size, totalElements, totalPages)`.
 
 **Completion criteria**
-- [ ] IT asserts status, content type and body fields for every mapping listed above, including `AccessDeniedException` -> 403 and `AuthenticationException` -> 401.
-- [ ] Validation error body lists each invalid field once with a message.
-- [ ] 500 response contains no exception class name or stack trace.
-- [ ] `PageRequestsTest`: size 0, negative, over 100, unknown sort field are rejected or clamped as documented; defaults apply.
-- [ ] `ArchitectureTest` still passes (`problem` has no project dependencies).
+- [x] IT asserts status, content type and body fields for every mapping listed above, including `AccessDeniedException` -> 403 and `AuthenticationException` -> 401.
+- [x] Validation error body lists each invalid field once with a message.
+- [x] 500 response contains no exception class name or stack trace.
+- [x] `PageRequestsTest`: size 0, negative, over 100, unknown sort field are rejected or clamped as documented; defaults apply.
+- [x] `ArchitectureTest` still passes (`problem` has no project dependencies).
 
 **Notes for implementer** — Keep the handler free of business logic; it only maps.
 
 ### Increment 11 — JWT authentication and authorization infrastructure
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 7, 10
 - **Size:** M
 - **Covers:** BE-4, TC-1, AC-4, ROLE-3
@@ -598,19 +598,19 @@ Mappings: validation (`MethodArgumentNotValidException`, `ConstraintViolationExc
 **Expected outputs** — Roles as authorities `ROLE_ADMIN`, `ROLE_MECHANIC`, `ROLE_CUSTOMER`; token claims `sub`, `role`, `accountId`, `employeeId`, `customerId`; `CurrentActor` injected by services; `LoginResponse(accessToken, tokenType, expiresIn, username, role)`.
 
 **Completion criteria**
-- [ ] `JwtServiceTest`: valid token round trip; expired, tampered and wrong-secret tokens rejected; short secret fails startup validation.
-- [ ] `AuthControllerIT`: correct credentials -> 200 with token; wrong password and unknown user -> 401 problem+json with identical bodies; disabled account -> 401.
-- [ ] No token -> 401 problem+json; MECHANIC token on ADMIN-only test endpoint -> 403 problem+json (both the filter-level and the method-security path); ADMIN token -> 200.
-- [ ] `GET /api/auth/me` returns the caller's role and ids.
-- [ ] Passwords stored with BCrypt; password and token never appear in logs (checked by log-capture test on a failed login).
-- [ ] `/actuator/health` still public; no generated-password warning.
-- [ ] `ArchitectureTest` passes with `security` and `web` both populated (no `security -> web` edge, no cycle).
+- [x] `JwtServiceTest`: valid token round trip; expired, tampered and wrong-secret tokens rejected; short secret fails startup validation.
+- [x] `AuthControllerIT`: correct credentials -> 200 with token; wrong password and unknown user -> 401 problem+json with identical bodies; disabled account -> 401.
+- [x] No token -> 401 problem+json; MECHANIC token on ADMIN-only test endpoint -> 403 problem+json (both the filter-level and the method-security path); ADMIN token -> 200.
+- [x] `GET /api/auth/me` returns the caller's role and ids.
+- [x] Passwords stored with BCrypt; password and token never appear in logs (checked by log-capture test on a failed login).
+- [x] `/actuator/health` still public; no generated-password warning.
+- [x] `ArchitectureTest` passes with `security` and `web` both populated (no `security -> web` edge, no cycle).
 
 **Notes for implementer** — CSRF is disabled because the API is stateless bearer-only; note it in a code comment. Use the same generic error for unknown user and bad password.
 
 ### Increment 12 — OpenAPI documentation
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increment 11
 - **Size:** S
 - **Covers:** TC-6
@@ -633,15 +633,15 @@ Mappings: validation (`MethodArgumentNotValidException`, `ConstraintViolationExc
 **Expected outputs** — `/v3/api-docs` used later by the RBAC matrix IT (Increment 26) to enumerate endpoints.
 
 **Completion criteria**
-- [ ] `OpenApiIT`: `GET /v3/api-docs` returns 200 and contains path `/api/auth/login` and `components.securitySchemes.bearerAuth`.
-- [ ] In a profile without `dev`/`test`, `/v3/api-docs` returns 401 (checked with a property override).
-- [ ] `./mvnw clean verify` passes.
+- [x] `OpenApiIT`: `GET /v3/api-docs` returns 200 and contains path `/api/auth/login` and `components.securitySchemes.bearerAuth`.
+- [x] In a profile without `dev`/`test`, `/v3/api-docs` returns 401 (checked with a property override).
+- [x] `./mvnw clean verify` passes.
 
 **Notes for implementer** — OpenAPI is required by TASK.md §7. If no compatible springdoc exists even as a release candidate, mark the increment `blocked`, record it in PROGRESS.md and request a Mode 3 escalation; do not drop it silently. Meanwhile Increment 26 may enumerate endpoints by controller reflection.
 
 ### Increment 13 — Employee CRUD, accounts and admin bootstrap
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increment 11
 - **Size:** M
 - **Covers:** BE-1, BE-4, BE-7, DM-8, ROLE-1, AC-4
@@ -666,18 +666,18 @@ Endpoints (ADMIN only): `POST /api/employees`, `GET /api/employees?page&size&rol
 **Expected outputs** — `EmployeeService.requireActiveMechanic(id)` used by Increments 19 and 21; bootstrap admin available in `dev` profile for the frontend; employee account management API consumed by Increment 32.
 
 **Completion criteria**
-- [ ] Service unit tests: create with and without account, duplicate username -> conflict, delete referenced employee -> conflict, password stored as BCrypt hash, deactivation disables the account.
-- [ ] IT: ADMIN CRUD works with validation errors as problem+json (blank name, negative rate, short password).
-- [ ] IT: disabling a mechanic's account makes the next login return 401; re-enabling restores it.
-- [ ] IT: MECHANIC and CUSTOMER tokens get 403, no token 401 on every endpoint.
-- [ ] List is paginated (`page`, `size`, `totalElements` asserted).
-- [ ] Bootstrap test: creates admin when no accounts, does nothing when accounts exist, does nothing and logs a warning when no credentials are configured.
+- [x] Service unit tests: create with and without account, duplicate username -> conflict, delete referenced employee -> conflict, password stored as BCrypt hash, deactivation disables the account.
+- [x] IT: ADMIN CRUD works with validation errors as problem+json (blank name, negative rate, short password).
+- [x] IT: disabling a mechanic's account makes the next login return 401; re-enabling restores it.
+- [x] IT: MECHANIC and CUSTOMER tokens get 403, no token 401 on every endpoint.
+- [x] List is paginated (`page`, `size`, `totalElements` asserted).
+- [x] Bootstrap test: creates admin when no accounts, does nothing when accounts exist, does nothing and logs a warning when no credentials are configured.
 
 **Notes for implementer** — Bootstrap password only comes from configuration; never logged.
 
 ### Increment 14 — Customer CRUD, soft-delete and customer accounts
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 6, 11
 - **Size:** M
 - **Covers:** BE-1, BE-4, BE-7, DM-1, DB-3, AC-4, AC-6, ROLE-1, ROLE-3, UF-1
@@ -701,18 +701,18 @@ Endpoints (ADMIN only): `POST /api/customers`, `GET /api/customers?page&size` (e
 **Expected outputs** — `CustomerService.requireActive(id)` used by Increments 15 and 19; customer account API consumed by Increment 32.
 
 **Completion criteria**
-- [ ] Service tests: phone normalised, soft-delete sets flag, delegates vehicle soft-delete and disables the account; deleting twice is idempotent or 404 (documented); updating a deleted customer rejected.
-- [ ] IT: create/read/update/delete happy path; invalid email, blank name, malformed phone -> 400 with field errors.
-- [ ] IT: after DELETE, default list omits the customer and `GET /{id}` still returns it with `deleted=true`.
-- [ ] IT: MECHANIC and CUSTOMER tokens get 403; no token 401.
-- [ ] IT: created customer account can log in and `me` returns the customer id; after the customer is soft-deleted (or the account disabled) login returns 401; a second `POST .../account` returns 409.
-- [ ] Customers list is paginated.
+- [x] Service tests: phone normalised, soft-delete sets flag, delegates vehicle soft-delete and disables the account; deleting twice is idempotent or 404 (documented); updating a deleted customer rejected.
+- [x] IT: create/read/update/delete happy path; invalid email, blank name, malformed phone -> 400 with field errors.
+- [x] IT: after DELETE, default list omits the customer and `GET /{id}` still returns it with `deleted=true`.
+- [x] IT: MECHANIC and CUSTOMER tokens get 403; no token 401.
+- [x] IT: created customer account can log in and `me` returns the customer id; after the customer is soft-deleted (or the account disabled) login returns 401; a second `POST .../account` returns 409.
+- [x] Customers list is paginated.
 
 **Notes for implementer** — Do not use `@SQLRestriction`.
 
 ### Increment 15 — Vehicle CRUD, soft-delete, ownership transfer and owner scoping
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increment 14
 - **Size:** M
 - **Covers:** BE-1, BE-4, BE-7, DM-2, DB-3, AC-4, AC-6, ROLE-1, ROLE-3, UF-1
@@ -736,18 +736,18 @@ Endpoints: `POST /api/vehicles`, `PUT /api/vehicles/{id}` (may change `customerI
 **Expected outputs** — `VehicleService.requireActive(id)`.
 
 **Completion criteria**
-- [ ] Service tests: duplicate VIN -> conflict (also against a soft-deleted vehicle, with explicit detail), vehicle for deleted/unknown customer rejected, customer scoping returns only own vehicles, transfer to a deleted customer rejected, transfer of a soft-deleted vehicle rejected.
-- [ ] IT: ADMIN CRUD with validation errors for bad VIN, future year, negative mileage.
-- [ ] IT (transfer): after ADMIN moves a vehicle from customer A to customer B, A gets 403 on `GET /api/vehicles/{id}` and no longer sees it in the list, B sees it; existing work orders of the vehicle still have customer A (`customer_id` unchanged).
-- [ ] IT: CUSTOMER lists only own vehicles and gets 403 on another customer's vehicle; MECHANIC 403; no token 401.
-- [ ] IT: soft-deleted vehicle absent from default list, `GET /{id}` for ADMIN still returns it with `deleted=true`.
-- [ ] List paginated.
+- [x] Service tests: duplicate VIN -> conflict (also against a soft-deleted vehicle, with explicit detail), vehicle for deleted/unknown customer rejected, customer scoping returns only own vehicles, transfer to a deleted customer rejected, transfer of a soft-deleted vehicle rejected.
+- [x] IT: ADMIN CRUD with validation errors for bad VIN, future year, negative mileage.
+- [x] IT (transfer): after ADMIN moves a vehicle from customer A to customer B, A gets 403 on `GET /api/vehicles/{id}` and no longer sees it in the list, B sees it; existing work orders of the vehicle still have customer A (`customer_id` unchanged).
+- [x] IT: CUSTOMER lists only own vehicles and gets 403 on another customer's vehicle; MECHANIC 403; no token 401.
+- [x] IT: soft-deleted vehicle absent from default list, `GET /{id}` for ADMIN still returns it with `deleted=true`.
+- [x] List paginated.
 
 **Notes for implementer** — Use `Clock` injection so year validation is testable.
 
 ### Increment 16 — Local file storage and vehicle photo
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increment 15
 - **Size:** M
 - **Covers:** BE-1, BE-4, DM-2, FE-2 (API), AC-4, ROLE-3
@@ -770,15 +770,15 @@ Endpoints: `PUT /api/vehicles/{id}/photo` (multipart, ADMIN), `GET /api/vehicles
 **Tasks (ordered)** — Storage unit tests first, then endpoints.
 
 **Completion criteria**
-- [ ] `LocalFileStorageTest`: stores and reads back bytes; a filename like `../../x` or absolute path never escapes the root; wrong magic bytes (text renamed `.jpg`) rejected; oversize rejected; replaced photo's old file deleted.
-- [ ] IT: ADMIN uploads a PNG, then downloads identical bytes with correct content type; CUSTOMER owner can download, other customer 403, MECHANIC 403.
-- [ ] Invalid upload -> 400 problem+json; missing photo -> 404.
+- [x] `LocalFileStorageTest`: stores and reads back bytes; a filename like `../../x` or absolute path never escapes the root; wrong magic bytes (text renamed `.jpg`) rejected; oversize rejected; replaced photo's old file deleted.
+- [x] IT: ADMIN uploads a PNG, then downloads identical bytes with correct content type; CUSTOMER owner can download, other customer 403, MECHANIC 403.
+- [x] Invalid upload -> 400 problem+json; missing photo -> 404.
 
 **Notes for implementer** — Never use the client filename for storage.
 
 ### Increment 17 — Service and part price list CRUD
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increment 7, Increment 11
 - **Size:** M
 - **Covers:** BE-1, BE-4, BE-7, DM-5, DM-6, AC-4, ROLE-1, ROLE-2
@@ -798,15 +798,15 @@ Endpoints: `POST/PUT/DELETE` ADMIN only; `GET` list/detail for ADMIN and MECHANI
 | `src/test/java/.../service/*CatalogServiceTest.java`, `web/CatalogControllerIT.java` | create | Tests |
 
 **Completion criteria**
-- [ ] Service tests: duplicate code/SKU conflict, price scale normalised to 2 decimals, non-positive hours rejected, delete of referenced item conflict (stubbed).
-- [ ] IT: ADMIN CRUD with validation errors as problem+json; lists paginated.
-- [ ] IT: MECHANIC can GET but gets 403 on POST/PUT/DELETE; mechanic part JSON has no `purchasePrice` field; CUSTOMER 403; no token 401.
+- [x] Service tests: duplicate code/SKU conflict, price scale normalised to 2 decimals, non-positive hours rejected, delete of referenced item conflict (stubbed).
+- [x] IT: ADMIN CRUD with validation errors as problem+json; lists paginated.
+- [x] IT: MECHANIC can GET but gets 403 on POST/PUT/DELETE; mechanic part JSON has no `purchasePrice` field; CUSTOMER 403; no token 401.
 
 **Notes for implementer** — Inactive items remain readable but cannot be added to new line items (enforced in Increment 21).
 
 ### Increment 18 — Audit service and audit log endpoint
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 9, 11
 - **Size:** S
 - **Covers:** BE-4, BE-5, BE-7, DM-9, AC-4, AC-5, ROLE-1
@@ -824,14 +824,14 @@ Endpoints: `POST/PUT/DELETE` ADMIN only; `GET` list/detail for ADMIN and MECHANI
 | `src/test/java/.../service/audit/AuditServiceTest.java`, `AuditServiceIT.java`, `web/AuditLogControllerIT.java` | create | Tests |
 
 **Completion criteria**
-- [ ] `AuditServiceTest` (unit): entry has actor, fixed-clock timestamp, entity type/id, action, old/new value and reason.
-- [ ] `AuditServiceIT` (F13, real transaction manager): calling `record` without an active transaction fails with `IllegalTransactionStateException`; inside a transaction that later rolls back, no audit row remains.
-- [ ] IT: ADMIN reads entries with filters and pagination, newest first; MECHANIC and CUSTOMER 403; no token 401.
-- [ ] No update/delete endpoint exists (405/404 asserted).
+- [x] `AuditServiceTest` (unit): entry has actor, fixed-clock timestamp, entity type/id, action, old/new value and reason.
+- [x] `AuditServiceIT` (F13, real transaction manager): calling `record` without an active transaction fails with `IllegalTransactionStateException`; inside a transaction that later rolls back, no audit row remains.
+- [x] IT: ADMIN reads entries with filters and pagination, newest first; MECHANIC and CUSTOMER 403; no token 401.
+- [x] No update/delete endpoint exists (405/404 asserted).
 
 ### Increment 19 — Work order create, read, update and access policy
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 13, 14, 15, 18
 - **Size:** M
 - **Covers:** BE-1, BE-4, DM-3, DB-3, AC-4, ROLE-1, ROLE-2, ROLE-3, UF-1
@@ -854,19 +854,19 @@ Endpoints: `POST /api/work-orders` (ADMIN: customerId, vehicleId, complaint, opt
 **Expected outputs** — `WorkOrderAccessPolicy.assertCanRead(order)` / `assertCanModify(order)` used by Increments 20-24; `WorkOrderService.loadForUpdate(id)` (wraps `findByIdForUpdate`).
 
 **Completion criteria**
-- [ ] Policy unit test over role x relationship (admin, assigned mechanic, other mechanic, unassigned order, owner customer, other customer, customer who owns the vehicle now but not the order).
-- [ ] Service tests: vehicle of another customer rejected, deleted vehicle rejected, inactive/non-mechanic assignee rejected, new order has status `Appointment` and total `0.00`.
-- [ ] IT: ADMIN creates and reads; invalid body -> 400; unknown id -> 404.
-- [ ] IT: other mechanic and other customer get 403 on `GET /{id}`; assigned mechanic 200; customer response JSON has no `diagnosticNotes`.
-- [ ] IT: MECHANIC and CUSTOMER get 403 on POST and PUT; PUT cannot change customer or vehicle.
-- [ ] IT: PUT after `Ready` rejected with 409 (status set directly in test data).
-- [ ] IT: the order is still readable by ADMIN when its customer and vehicle are soft-deleted.
+- [x] Policy unit test over role x relationship (admin, assigned mechanic, other mechanic, unassigned order, owner customer, other customer, customer who owns the vehicle now but not the order).
+- [x] Service tests: vehicle of another customer rejected, deleted vehicle rejected, inactive/non-mechanic assignee rejected, new order has status `Appointment` and total `0.00`.
+- [x] IT: ADMIN creates and reads; invalid body -> 400; unknown id -> 404.
+- [x] IT: other mechanic and other customer get 403 on `GET /{id}`; assigned mechanic 200; customer response JSON has no `diagnosticNotes`.
+- [x] IT: MECHANIC and CUSTOMER get 403 on POST and PUT; PUT cannot change customer or vehicle.
+- [x] IT: PUT after `Ready` rejected with 409 (status set directly in test data).
+- [x] IT: the order is still readable by ADMIN when its customer and vehicle are soft-deleted.
 
 **Notes for implementer** — Order retrieval must work when its customer or vehicle is soft-deleted.
 
 ### Increment 20 — Work order list, filters and history timelines
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increment 19
 - **Size:** M
 - **Covers:** BE-1, BE-4, BE-7, DB-3, AC-4, AC-6, APP-1, FE-1 (API), FE-2 (API), FE-3 (API), ROLE-2, ROLE-3, UF-6
@@ -887,16 +887,16 @@ Filters: `status`, `from`, `to` (inclusive on intake date), `mechanicId`, `vehic
 | `src/test/java/.../service/workorder/WorkOrderQueryServiceTest.java`, `repository/WorkOrderSpecificationsIT.java`, `web/WorkOrderListIT.java` | create | Tests |
 
 **Completion criteria**
-- [ ] Repository IT: each filter alone and combined (status, date range boundaries inclusive, mechanic, vehicle) returns exactly the expected ids from seeded data.
-- [ ] IT: mechanic A's list never contains mechanic B's orders, even with `mechanicId=<B>` (empty result); customer sees only own.
-- [ ] IT: `from` after `to` -> 400; size over 100 clamped or rejected as documented; pagination metadata correct on all three endpoints.
-- [ ] IT (AC-6): after soft-deleting a vehicle and its customer, `GET /api/work-orders/{id}` and the history endpoints still return their orders for ADMIN.
-- [ ] IT (ownership transfer): vehicle with an order under customer A is transferred to B; B's `GET /api/vehicles/{id}/work-orders` is empty and `GET /api/work-orders` for B excludes A's order; A still lists and reads their own order but gets 403 on the vehicle history; ADMIN sees the order in the vehicle history with customer A.
-- [ ] IT: another customer's history endpoint -> 403; mechanic -> 403.
+- [x] Repository IT: each filter alone and combined (status, date range boundaries inclusive, mechanic, vehicle) returns exactly the expected ids from seeded data.
+- [x] IT: mechanic A's list never contains mechanic B's orders, even with `mechanicId=<B>` (empty result); customer sees only own.
+- [x] IT: `from` after `to` -> 400; size over 100 clamped or rejected as documented; pagination metadata correct on all three endpoints.
+- [x] IT (AC-6): after soft-deleting a vehicle and its customer, `GET /api/work-orders/{id}` and the history endpoints still return their orders for ADMIN.
+- [x] IT (ownership transfer): vehicle with an order under customer A is transferred to B; B's `GET /api/vehicles/{id}/work-orders` is empty and `GET /api/work-orders` for B excludes A's order; A still lists and reads their own order but gets 403 on the vehicle history; ADMIN sees the order in the vehicle history with customer A.
+- [x] IT: another customer's history endpoint -> 403; mechanic -> 403.
 
 ### Increment 21 — Line items and server-side total
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 2, 3, 17, 19
 - **Size:** L
 - **Covers:** BE-1, BE-3, BE-4, BE-5, DM-4, TR-6, AC-3, AC-4, AC-5, ROLE-1, ROLE-2, UF-2
@@ -919,21 +919,21 @@ Pricing rules (Assumptions 4 and 5): service line quantity must be a whole numbe
 | `src/test/java/.../service/workorder/LineItemServiceTest.java`, `web/LineItemControllerIT.java`, `repository/WorkOrderTotalConsistencyIT.java`, `service/workorder/LineItemConcurrencyIT.java` | create | Tests |
 
 **Completion criteria**
-- [ ] Service tests (Mockito): add service line and part line, total equals hand-computed sum with decimal prices; update quantity and delete recompute total; one audit call with old and new total per change; no audit when total unchanged.
-- [ ] Pricing test: a service with price 50.00 and `standardHours` 1.5, quantity 2, gives line total 100.00 regardless of hours; a service line with quantity 2.5 or 0 -> 400; a part line with quantity 1.5 is accepted.
-- [ ] Snapshot test: part line takes `sale_price` and not `purchase_price`; changing the catalog price afterwards does not change existing line items or total.
-- [ ] Frozen test: add/update/delete rejected (409) for `Ready`, `Paid`, `Closed`, `Cancelled`; allowed for `Appointment`, `WorkOrder`, `InProgress`, `OnHold` (ADMIN).
-- [ ] MECHANIC: allowed on assigned `InProgress`; rejected (403) on another mechanic's order, in `WorkOrder` status, and when sending `unitPrice`; CUSTOMER 403.
-- [ ] Inactive catalog item rejected; both or neither of `serviceId`/`partId` -> 400; quantity <= 0 -> 400.
-- [ ] Consistency IT: after a seeded sequence of adds, updates and deletes the stored `total` equals the sum of line totals recomputed from the database (AC-3).
-- [ ] `LineItemConcurrencyIT` (two threads, non-transactional): two simultaneous adds both succeed and the stored total equals the sum of both lines.
-- [ ] JSON money values have exactly 2 decimals.
+- [x] Service tests (Mockito): add service line and part line, total equals hand-computed sum with decimal prices; update quantity and delete recompute total; one audit call with old and new total per change; no audit when total unchanged.
+- [x] Pricing test: a service with price 50.00 and `standardHours` 1.5, quantity 2, gives line total 100.00 regardless of hours; a service line with quantity 2.5 or 0 -> 400; a part line with quantity 1.5 is accepted.
+- [x] Snapshot test: part line takes `sale_price` and not `purchase_price`; changing the catalog price afterwards does not change existing line items or total.
+- [x] Frozen test: add/update/delete rejected (409) for `Ready`, `Paid`, `Closed`, `Cancelled`; allowed for `Appointment`, `WorkOrder`, `InProgress`, `OnHold` (ADMIN).
+- [x] MECHANIC: allowed on assigned `InProgress`; rejected (403) on another mechanic's order, in `WorkOrder` status, and when sending `unitPrice`; CUSTOMER 403.
+- [x] Inactive catalog item rejected; both or neither of `serviceId`/`partId` -> 400; quantity <= 0 -> 400.
+- [x] Consistency IT: after a seeded sequence of adds, updates and deletes the stored `total` equals the sum of line totals recomputed from the database (AC-3).
+- [x] `LineItemConcurrencyIT` (two threads, non-transactional): two simultaneous adds both succeed and the stored total equals the sum of both lines.
+- [x] JSON money values have exactly 2 decimals.
 
 **Notes for implementer** — Load the order only through `findByIdForUpdate`; bump the version on every change. Performer defaults to the actor's employee.
 
 ### Increment 22 — Payments
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 18, 19, 21
 - **Size:** M
 - **Covers:** BE-1, BE-4, BE-5, BE-7, DM-7, TR-3, AC-4, AC-5, ROLE-1, ROLE-2, ROLE-3, UF-3
@@ -953,16 +953,16 @@ Endpoints: `POST /api/work-orders/{id}/payments`, `PUT /api/work-orders/{id}/pay
 | `src/test/java/.../service/workorder/PaymentServiceTest.java`, `web/PaymentControllerIT.java`, `service/workorder/PaymentConcurrencyIT.java` | create | Tests |
 
 **Completion criteria**
-- [ ] Service tests: payment reduces balance; two partial payments sum exactly (e.g. 0.10 + 0.20 against 0.30 gives balance `0.00`); overpayment on create -> 409; zero/negative -> 400; wrong status -> 409; each change audited with amounts.
-- [ ] Update rules: with total 60 and one payment of 100 (overpaid after a line removal) an update to 90 or 60 is accepted, an update raising 60 to 70 is rejected (409), delete is accepted; balance is recomputed each time.
-- [ ] `PaymentConcurrencyIT` (two threads): two simultaneous payments of 60 against a balance of 100 -> exactly one succeeds and one gets 409; the balance never goes below zero.
-- [ ] IT: ADMIN creates, updates, deletes; MECHANIC POST -> 403 (AC-4); CUSTOMER POST -> 403; CUSTOMER owner GET -> 200, other customer 403; no token 401.
-- [ ] Payments list paginated (`page`, `size`, `totalElements` asserted).
-- [ ] Order detail `outstandingBalance` equals `total - sum(payments)`.
+- [x] Service tests: payment reduces balance; two partial payments sum exactly (e.g. 0.10 + 0.20 against 0.30 gives balance `0.00`); overpayment on create -> 409; zero/negative -> 400; wrong status -> 409; each change audited with amounts.
+- [x] Update rules: with total 60 and one payment of 100 (overpaid after a line removal) an update to 90 or 60 is accepted, an update raising 60 to 70 is rejected (409), delete is accepted; balance is recomputed each time.
+- [x] `PaymentConcurrencyIT` (two threads): two simultaneous payments of 60 against a balance of 100 -> exactly one succeeds and one gets 409; the balance never goes below zero.
+- [x] IT: ADMIN creates, updates, deletes; MECHANIC POST -> 403 (AC-4); CUSTOMER POST -> 403; CUSTOMER owner GET -> 200, other customer 403; no token 401.
+- [x] Payments list paginated (`page`, `size`, `totalElements` asserted).
+- [x] Order detail `outstandingBalance` equals `total - sum(payments)`.
 
 ### Increment 23 — Transition endpoint, rollbacks and status audit
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 4, 18, 19, 21, 22
 - **Size:** M
 - **Covers:** BE-2, BE-4, BE-5, SM-1, SM-2, SM-3, TR-1, TR-2, TR-3, TR-4, TR-5, TR-6, AC-2, AC-4, AC-5, ROLE-1, ROLE-2, UF-2, UF-3, UF-4, UF-5
@@ -983,19 +983,19 @@ Endpoints: `POST /api/work-orders/{id}/transitions` body `{to, reason}` (forward
 | `src/test/java/.../service/workorder/TransitionServiceTest.java`, `web/TransitionControllerIT.java`, `service/workorder/TransitionAtomicityIT.java`, `TransitionConcurrencyIT.java` | create | Tests |
 
 **Completion criteria**
-- [ ] Service tests: audit recorded exactly once per successful transition with old status, new status, reason and kind-specific action; no audit and no state change when the machine rejects.
-- [ ] `TransitionAtomicityIT` (F13, `@MockitoSpyBean` on `AuditService` throwing): the status change is rolled back and the persisted status is unchanged.
-- [ ] `TransitionConcurrencyIT` (two threads): a payment delete racing `Ready->Paid` can never leave a `Paid` order with a non-zero balance (either the transition is rejected with 409 or the delete lost the race and the balance was zero).
-- [ ] IT full journey: create -> open (mechanic assigned) -> InProgress by mechanic -> add items -> OnHold -> InProgress -> Ready -> pay in two payments -> Paid -> Closed; each step's audit entry readable by ADMIN with actor and timestamp (AC-5).
-- [ ] IT rejections with problem+json: skip state (409), `Ready->Paid` with balance (409) and with overpayment (409), any move from `Closed`/`Cancelled` (409), cancel without reason (400), mechanic rollback (403), mechanic open/pay/close (403), customer any transition (403), mechanic on another mechanic's order (403), open without mechanic (409).
-- [ ] IT (F2): cancel from `WorkOrder` while a payment exists -> 409; refund path (delete payment in `Ready`, roll back `Ready->InProgress->WorkOrder` with reasons, cancel with reason) succeeds and writes the audit entries.
-- [ ] IT: ADMIN rollback `Ready->InProgress` with reason succeeds, writes a `STATUS_ROLLBACK` entry, and line items become editable again; after Ready they were frozen (TR-6); a later total change is audited.
-- [ ] IT: `Paid->Ready` rollback keeps payments; `Ready->Paid` again succeeds only when the balance is zero.
-- [ ] `allowed-transitions` matches the state machine for each role and reports `blockedReason` for cancel-with-payments and pay-with-balance.
+- [x] Service tests: audit recorded exactly once per successful transition with old status, new status, reason and kind-specific action; no audit and no state change when the machine rejects.
+- [x] `TransitionAtomicityIT` (F13, `@MockitoSpyBean` on `AuditService` throwing): the status change is rolled back and the persisted status is unchanged.
+- [x] `TransitionConcurrencyIT` (two threads): a payment delete racing `Ready->Paid` can never leave a `Paid` order with a non-zero balance (either the transition is rejected with 409 or the delete lost the race and the balance was zero).
+- [x] IT full journey: create -> open (mechanic assigned) -> InProgress by mechanic -> add items -> OnHold -> InProgress -> Ready -> pay in two payments -> Paid -> Closed; each step's audit entry readable by ADMIN with actor and timestamp (AC-5).
+- [x] IT rejections with problem+json: skip state (409), `Ready->Paid` with balance (409) and with overpayment (409), any move from `Closed`/`Cancelled` (409), cancel without reason (400), mechanic rollback (403), mechanic open/pay/close (403), customer any transition (403), mechanic on another mechanic's order (403), open without mechanic (409).
+- [x] IT (F2): cancel from `WorkOrder` while a payment exists -> 409; refund path (delete payment in `Ready`, roll back `Ready->InProgress->WorkOrder` with reasons, cancel with reason) succeeds and writes the audit entries.
+- [x] IT: ADMIN rollback `Ready->InProgress` with reason succeeds, writes a `STATUS_ROLLBACK` entry, and line items become editable again; after Ready they were frozen (TR-6); a later total change is audited.
+- [x] IT: `Paid->Ready` rollback keeps payments; `Ready->Paid` again succeeds only when the balance is zero.
+- [x] `allowed-transitions` matches the state machine for each role and reports `blockedReason` for cancel-with-payments and pay-with-balance.
 
 ### Increment 24 — Diagnostic notes and work order photos
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 16, 19
 - **Size:** M
 - **Covers:** BE-1, BE-4, BE-7, DM-3, AC-4, ROLE-2, UF-2
@@ -1015,14 +1015,14 @@ Endpoints: `PUT /api/work-orders/{id}/diagnostic-notes` (ADMIN, assigned MECHANI
 | `src/test/java/.../service/workorder/DiagnosticsServiceTest.java`, `web/WorkOrderPhotoIT.java` | create | Tests |
 
 **Completion criteria**
-- [ ] Notes length limit (4000) enforced; blank allowed to clear; update in `Closed`/`Cancelled` rejected (409).
-- [ ] IT: assigned mechanic saves notes and uploads a PNG then downloads identical bytes; other mechanic 403; CUSTOMER 403 on all photo and notes endpoints; no token 401.
-- [ ] Photo list is paginated (`page`, `size`, `totalElements` asserted).
-- [ ] Invalid image or oversize -> 400 problem+json.
+- [x] Notes length limit (4000) enforced; blank allowed to clear; update in `Closed`/`Cancelled` rejected (409).
+- [x] IT: assigned mechanic saves notes and uploads a PNG then downloads identical bytes; other mechanic 403; CUSTOMER 403 on all photo and notes endpoints; no token 401.
+- [x] Photo list is paginated (`page`, `size`, `totalElements` asserted).
+- [x] Invalid image or oversize -> 400 problem+json.
 
 ### Increment 25 — Search (name, phone, plate, VIN)
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 6, 14, 15
 - **Size:** M
 - **Covers:** BE-4, BE-6, BE-7, DB-2, FE-5 (API), TC-2, AC-4, AC-6, AC-7, UF-6
@@ -1043,15 +1043,15 @@ Matching (Assumption 18): `q` trimmed, minimum 2 characters; vehicles by VIN pre
 | `src/test/java/.../repository/SearchRepositoryIT.java`, `web/SearchControllerIT.java`, `persistence/PostgresIndexUsageIT.java` | create | Tests |
 
 **Completion criteria**
-- [ ] Repository IT: exact and prefix VIN (any case), plate with spaces/case differences, phone with formatting differences, phone typed without `+` finding a number stored with `+`, name fragment (case-insensitive); non-matching returns empty.
-- [ ] IT: soft-deleted customer and vehicle never appear (AC-6); their orders remain retrievable by id.
-- [ ] IT: `q` shorter than 2 characters -> 400; ADMIN only (MECHANIC, CUSTOMER 403; no token 401); pagination metadata correct.
-- [ ] `PostgresIndexUsageIT` (Testcontainers, `disabledWithoutDocker`): runs Flyway on PostgreSQL, loads a few thousand rows, sets `enable_seqscan=off`, and asserts `EXPLAIN` of the VIN, plate and phone queries shows the expected indexes (AC-7).
-- [ ] (F13) The implementer runs `PostgresIndexUsageIT` on a Docker-enabled machine at least once and records in PROGRESS.md whether it ran or was skipped and, if it ran, the three plans; a skip alone does not satisfy AC-7 in Increment 26.
+- [x] Repository IT: exact and prefix VIN (any case), plate with spaces/case differences, phone with formatting differences, phone typed without `+` finding a number stored with `+`, name fragment (case-insensitive); non-matching returns empty.
+- [x] IT: soft-deleted customer and vehicle never appear (AC-6); their orders remain retrievable by id.
+- [x] IT: `q` shorter than 2 characters -> 400; ADMIN only (MECHANIC, CUSTOMER 403; no token 401); pagination metadata correct.
+- [x] `PostgresIndexUsageIT` (Testcontainers, `disabledWithoutDocker`): runs Flyway on PostgreSQL, loads a few thousand rows, sets `enable_seqscan=off`, and asserts `EXPLAIN` of the VIN, plate and phone queries shows the expected indexes (AC-7).
+- [x] (F13) The implementer runs `PostgresIndexUsageIT` on a Docker-enabled machine at least once and records in PROGRESS.md whether it ran or was skipped and, if it ran, the three plans; a skip alone does not satisfy AC-7 in Increment 26.
 
 ### Increment 26 — Backend hardening: RBAC matrix, flow test and coverage gate
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 12, 17, 20, 22, 23, 24, 25
 - **Size:** M
 - **Covers:** BE-4, BE-7, DB-3, TC-4, TC-7, AC-1, AC-4, AC-5, AC-6, AC-9, APP-1, ROLE-1, ROLE-2, ROLE-3
@@ -1070,17 +1070,17 @@ Matching (Assumption 18): `q` trimmed, minimum 2 characters; vehicles by VIN pre
 | `pom.xml` | modify | `jacoco:check` in `verify`: domain package >= 95% line, overall >= 80% |
 
 **Completion criteria**
-- [ ] `RbacMatrixIT` passes: mechanic cannot read another mechanic's order or create payments; customer sees only own data; a former owner cannot read the vehicle but still reads own orders, a new owner never sees the previous owner's orders; anonymous gets 401, forbidden gets 403 on every endpoint (AC-4).
-- [ ] `IntakeToClosedFlowIT` passes and verifies audit entries for every status and amount change (AC-5).
-- [ ] Soft-delete scenario passes (AC-6), and `ListEndpointsContractIT` passes (AC-9).
-- [ ] The concurrency ITs from Increments 21-23 are green; when Docker is available they are also run once against PostgreSQL and the outcome is recorded.
-- [ ] PROGRESS.md contains the recorded `PostgresIndexUsageIT` outcome from Increment 25 (ran, with plans); if it only ever skipped, this increment is not complete until it has run once (AC-7).
-- [ ] A clean checkout `./mvnw clean verify` passes including the coverage gate and starts the app with health `UP` (AC-1, TC-7).
-- [ ] Backend is tagged complete in PROGRESS.md so frontend increments can rely on the API.
+- [x] `RbacMatrixIT` passes: mechanic cannot read another mechanic's order or create payments; customer sees only own data; a former owner cannot read the vehicle but still reads own orders, a new owner never sees the previous owner's orders; anonymous gets 401, forbidden gets 403 on every endpoint (AC-4).
+- [x] `IntakeToClosedFlowIT` passes and verifies audit entries for every status and amount change (AC-5).
+- [x] Soft-delete scenario passes (AC-6), and `ListEndpointsContractIT` passes (AC-9).
+- [x] The concurrency ITs from Increments 21-23 are green; when Docker is available they are also run once against PostgreSQL and the outcome is recorded.
+- [x] PROGRESS.md contains the recorded `PostgresIndexUsageIT` outcome from Increment 25 (ran, with plans); if it only ever skipped, this increment is not complete until it has run once (AC-7).
+- [x] A clean checkout `./mvnw clean verify` passes including the coverage gate and starts the app with health `UP` (AC-1, TC-7).
+- [x] Backend is tagged complete in PROGRESS.md so frontend increments can rely on the API.
 
 ### Increment 27 — Frontend scaffold, API client, login and role-aware shell
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 11, 13 (login API and bootstrap admin); the full API exists after Increment 26
 - **Size:** M
 - **Covers:** TC-3, FE-6
@@ -1101,13 +1101,13 @@ Matching (Assumption 18): `q` trimmed, minimum 2 characters; vehicles by VIN pre
 | `.gitignore` | modify | `frontend/node_modules`, `frontend/dist` |
 
 **Completion criteria**
-- [ ] `npm run verify` (lint, typecheck, test, build) passes in `frontend/`.
-- [ ] Tests: login success stores session and redirects; wrong password shows the problem detail message; `RequireRole` blocks a wrong role; navigation differs for ADMIN, MECHANIC, CUSTOMER; `client.ts` converts a problem+json body into `ApiError` with field errors and logs out on 401.
-- [ ] Manual: with the backend in `dev` profile, the bootstrap admin can log in through the dev proxy.
+- [x] `npm run verify` (lint, typecheck, test, build) passes in `frontend/`.
+- [x] Tests: login success stores session and redirects; wrong password shows the problem detail message; `RequireRole` blocks a wrong role; navigation differs for ADMIN, MECHANIC, CUSTOMER; `client.ts` converts a problem+json body into `ApiError` with field errors and logs out on 401.
+- [x] Manual: with the backend in `dev` profile, the bootstrap admin can log in through the dev proxy.
 
 ### Increment 28 — Customer list and forms
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 14, 27
 - **Size:** M
 - **Covers:** FE-1, UF-1
@@ -1117,12 +1117,12 @@ Matching (Assumption 18): `q` trimmed, minimum 2 characters; vehicles by VIN pre
 **Files to create / modify** — `frontend/src/features/customers/CustomerListPage.tsx`, `CustomerForm.tsx`, `customersApi.ts`, `*.test.tsx`.
 
 **Completion criteria**
-- [ ] Tests (MSW): list renders with pagination controls and requests the correct page; create form shows server field errors from a 400 problem; delete asks for confirmation and removes the row; non-ADMIN does not see the route.
-- [ ] `npm run verify` passes.
+- [x] Tests (MSW): list renders with pagination controls and requests the correct page; create form shows server field errors from a 400 problem; delete asks for confirmation and removes the row; non-ADMIN does not see the route.
+- [x] `npm run verify` passes.
 
 ### Increment 29 — Customer card
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 20, 28
 - **Size:** M
 - **Covers:** FE-1
@@ -1132,13 +1132,13 @@ Matching (Assumption 18): `q` trimmed, minimum 2 characters; vehicles by VIN pre
 **Files to create / modify** — `features/customers/CustomerCardPage.tsx`, `VisitTimeline.tsx`, `customersApi.ts` (history call, paged), tests.
 
 **Completion criteria**
-- [ ] Tests: card renders vehicles and timeline newest first with status badges; empty states; soft-deleted customer shows a "deleted" banner but still lists history; timeline pages through the paginated history endpoint.
-- [ ] Vehicle entries link to the vehicle route (target page arrives in Increment 30).
-- [ ] `npm run verify` passes.
+- [x] Tests: card renders vehicles and timeline newest first with status badges; empty states; soft-deleted customer shows a "deleted" banner but still lists history; timeline pages through the paginated history endpoint.
+- [x] Vehicle entries link to the vehicle route (target page arrives in Increment 30).
+- [x] `npm run verify` passes.
 
 ### Increment 30 — Vehicle card, forms, ownership transfer and photo
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 15, 16, 20, 29
 - **Size:** M
 - **Covers:** FE-2, UF-1
@@ -1148,12 +1148,12 @@ Matching (Assumption 18): `q` trimmed, minimum 2 characters; vehicles by VIN pre
 **Files to create / modify** — `features/vehicles/VehicleCardPage.tsx`, `VehicleForm.tsx`, `PhotoUpload.tsx`, `vehiclesApi.ts`, tests.
 
 **Completion criteria**
-- [ ] Tests: VIN/year/mileage validation messages (client-side and server problem details); history table lists orders (showing each order's customer) with link to the order and pages through the history endpoint; photo upload sends multipart and refreshes the image; oversize file rejected client-side; the owner selector sends the new `customerId` and the card shows the new owner.
-- [ ] `npm run verify` passes.
+- [x] Tests: VIN/year/mileage validation messages (client-side and server problem details); history table lists orders (showing each order's customer) with link to the order and pages through the history endpoint; photo upload sends multipart and refreshes the image; oversize file rejected client-side; the owner selector sends the new `customerId` and the card shows the new owner.
+- [x] `npm run verify` passes.
 
 ### Increment 31 — Work order table with filters
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 20, 27
 - **Size:** M
 - **Covers:** FE-3
@@ -1163,12 +1163,12 @@ Matching (Assumption 18): `q` trimmed, minimum 2 characters; vehicles by VIN pre
 **Files to create / modify** — `features/workorders/WorkOrderListPage.tsx`, `WorkOrderFilters.tsx`, `workOrdersApi.ts`, tests.
 
 **Completion criteria**
-- [ ] Tests: each filter (status, date range, mechanic, vehicle) produces the expected query string; combined filters; filters reflected in the URL and restored on reload; pagination and sorting requests correct; invalid range (from after to) blocked client-side.
-- [ ] `npm run verify` passes.
+- [x] Tests: each filter (status, date range, mechanic, vehicle) produces the expected query string; combined filters; filters reflected in the URL and restored on reload; pagination and sorting requests correct; invalid range (from after to) blocked client-side.
+- [x] `npm run verify` passes.
 
 ### Increment 32 — Admin screens: price list, employees and customer accounts
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 13, 14, 17, 27, 29
 - **Size:** M
 - **Covers:** FE-6, ROLE-1, ROLE-3, UF-1, UF-6, AC-8
@@ -1189,15 +1189,15 @@ Matching (Assumption 18): `q` trimmed, minimum 2 characters; vehicles by VIN pre
 | `frontend/src/features/**/*.test.tsx` | create | Tests |
 
 **Completion criteria**
-- [ ] Tests (MSW): service and part forms submit the correct payload and show server field errors from a 400 problem; duplicate code/SKU (409) message is shown; lists request the right page.
-- [ ] Tests: employee form creates a mechanic with a login (payload contains username and password), short password blocked client-side; disabling the account calls `PUT .../account` with `{enabled:false}`.
-- [ ] Tests: customer login panel creates a login, shows a 409 when one exists, toggles enabled.
-- [ ] Tests: the new routes and navigation entries are hidden from MECHANIC and CUSTOMER.
-- [ ] `npm run verify` passes.
+- [x] Tests (MSW): service and part forms submit the correct payload and show server field errors from a 400 problem; duplicate code/SKU (409) message is shown; lists request the right page.
+- [x] Tests: employee form creates a mechanic with a login (payload contains username and password), short password blocked client-side; disabling the account calls `PUT .../account` with `{enabled:false}`.
+- [x] Tests: customer login panel creates a login, shows a 409 when one exists, toggles enabled.
+- [x] Tests: the new routes and navigation entries are hidden from MECHANIC and CUSTOMER.
+- [x] `npm run verify` passes.
 
 ### Increment 33 — Work order form with live total
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 13, 17, 19, 21, 30, 31
 - **Size:** L
 - **Covers:** FE-4, ROLE-2, UF-1, AC-8
@@ -1207,14 +1207,14 @@ Matching (Assumption 18): `q` trimmed, minimum 2 characters; vehicles by VIN pre
 **Files to create / modify** — `features/workorders/WorkOrderFormPage.tsx`, `LineItemsEditor.tsx`, `money.ts` (integer-cents arithmetic mirroring server rounding), tests.
 
 **Completion criteria**
-- [ ] `money.ts` tests use the same fixtures as `OrderTotalCalculatorTest` and give identical totals (mixed items, decimal prices, HALF_UP per line).
-- [ ] Component tests: adding, changing quantity and removing lines updates the live total immediately; a service line takes its flat price per job (quantity is a whole number of jobs, standard hours are displayed as information only); a part line allows a fractional quantity; server total after save is displayed as authoritative; items cannot be edited when the order is in a frozen status; mechanic role does not see a price override field.
-- [ ] Mechanic picker lists only active MECHANIC employees; customer and vehicle pickers exclude soft-deleted records.
-- [ ] `npm run verify` passes.
+- [x] `money.ts` tests use the same fixtures as `OrderTotalCalculatorTest` and give identical totals (mixed items, decimal prices, HALF_UP per line).
+- [x] Component tests: adding, changing quantity and removing lines updates the live total immediately; a service line takes its flat price per job (quantity is a whole number of jobs, standard hours are displayed as information only); a part line allows a fractional quantity; server total after save is displayed as authoritative; items cannot be edited when the order is in a frozen status; mechanic role does not see a price override field.
+- [x] Mechanic picker lists only active MECHANIC employees; customer and vehicle pickers exclude soft-deleted records.
+- [x] `npm run verify` passes.
 
 ### Increment 34 — Order workflow panel: transitions, payments, audit
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 18, 22, 23, 33
 - **Size:** M
 - **Covers:** ROLE-1, UF-3, UF-4, UF-5, AC-8
@@ -1224,14 +1224,14 @@ Matching (Assumption 18): `q` trimmed, minimum 2 characters; vehicles by VIN pre
 **Files to create / modify** — `features/workorders/TransitionPanel.tsx`, `ReasonDialog.tsx`, `PaymentsPanel.tsx`, `features/audit/AuditLogPage.tsx`, tests.
 
 **Completion criteria**
-- [ ] Tests: only allowed transitions render as buttons; transitions with a `blockedReason` (for example cancel while payments exist, pay with open balance) render disabled with that reason; cancel and rollback require a non-empty reason before submitting; a 409 problem is displayed.
-- [ ] Tests: payments panel pages through the paginated list, blocks overpayment on create, shows remaining balance, allows lowering a payment of an overpaid order and deleting a payment with a reason.
-- [ ] Audit page lists entries with filters and pagination and is hidden from non-ADMIN.
-- [ ] `npm run verify` passes.
+- [x] Tests: only allowed transitions render as buttons; transitions with a `blockedReason` (for example cancel while payments exist, pay with open balance) render disabled with that reason; cancel and rollback require a non-empty reason before submitting; a 409 problem is displayed.
+- [x] Tests: payments panel pages through the paginated list, blocks overpayment on create, shows remaining balance, allows lowering a payment of an overpaid order and deleting a payment with a reason.
+- [x] Audit page lists entries with filters and pagination and is hidden from non-ADMIN.
+- [x] `npm run verify` passes.
 
 ### Increment 35 — Global search
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 25, 29, 30
 - **Size:** S
 - **Covers:** FE-5, UF-6
@@ -1241,12 +1241,12 @@ Matching (Assumption 18): `q` trimmed, minimum 2 characters; vehicles by VIN pre
 **Files to create / modify** — `features/search/SearchBox.tsx`, `SearchResultsPage.tsx`, `searchApi.ts`, tests.
 
 **Completion criteria**
-- [ ] Tests: debounced requests, minimum 2 characters, results grouped by customers and vehicles with pagination, each result links to its card, empty state, hidden for non-ADMIN; a hint explains that phone numbers are matched from the start of the stored number (Assumption 18).
-- [ ] `npm run verify` passes.
+- [x] Tests: debounced requests, minimum 2 characters, results grouped by customers and vehicles with pagination, each result links to its card, empty state, hidden for non-ADMIN; a hint explains that phone numbers are matched from the start of the stored number (Assumption 18).
+- [x] `npm run verify` passes.
 
 ### Increment 36 — Mechanic and customer views
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 20, 22, 24, 33, 34
 - **Size:** M
 - **Covers:** FE-6, ROLE-2, ROLE-3, UF-2, UF-6
@@ -1256,13 +1256,13 @@ Matching (Assumption 18): `q` trimmed, minimum 2 characters; vehicles by VIN pre
 **Files to create / modify** — `features/mechanic/MyOrdersPage.tsx`, `MechanicOrderPage.tsx` (line items, diagnostic notes, photos, hold/ready/start actions), `features/customer/MyVehiclesPage.tsx`, `MyOrderPage.tsx`, tests.
 
 **Completion criteria**
-- [ ] Tests: mechanic sees only the allowed actions, no payments, price or customer editing; notes save and photos upload; customer view is read-only and shows status, items, total and payments but no notes or photos; routes for other roles redirect.
-- [ ] Tests: the customer's order list shows only orders under their own name and the vehicles list only currently owned vehicles.
-- [ ] `npm run verify` passes.
+- [x] Tests: mechanic sees only the allowed actions, no payments, price or customer editing; notes save and photos upload; customer view is read-only and shows status, items, total and payments but no notes or photos; routes for other roles redirect.
+- [x] Tests: the customer's order list shows only orders under their own name and the vehicles list only currently owned vehicles.
+- [x] `npm run verify` passes.
 
 ### Increment 37 — End-to-end flow, optional Maven frontend profile and run documentation
 
-- **Status:** pending
+- **Status:** completed
 - **Depends on:** Increments 26, 32, 34, 35, 36
 - **Size:** M
 - **Covers:** TC-7, APP-1, AC-8, UF-1, UF-2, UF-3, UF-4, UF-5
@@ -1280,10 +1280,10 @@ Matching (Assumption 18): `q` trimmed, minimum 2 characters; vehicles by VIN pre
 | `README.md` | create | Prerequisites, `docker compose up`, backend (`./mvnw clean verify`) and frontend (`npm run verify`) commands, bootstrap admin, test conventions |
 
 **Completion criteria**
-- [ ] Playwright scenario 1 as admin with no manual database step: create a mechanic with a login, a service and a part in the price list, a customer and a vehicle, create order, assign mechanic, open it; log in as the mechanic, start, add service and part, hold, resume, Ready; back as admin register payments to zero, Paid, Closed; verify audit entries visible; create a customer login and verify the customer sees only their own order.
-- [ ] Scenario 2: cancel with reason (and the blocked cancel when a payment exists). Scenario 3: rollback with reason. Scenario 4: transfer the vehicle to another customer; the new owner's login does not see the first customer's order.
-- [ ] `./mvnw clean verify` passes; `npm run verify` passes in `frontend/`; `./mvnw -Pfrontend clean verify` also passes where Node download is possible.
-- [ ] README commands verified on a clean checkout (recorded in PROGRESS.md).
+- [x] Playwright scenario 1 as admin with no manual database step: create a mechanic with a login, a service and a part in the price list, a customer and a vehicle, create order, assign mechanic, open it; log in as the mechanic, start, add service and part, hold, resume, Ready; back as admin register payments to zero, Paid, Closed; verify audit entries visible; create a customer login and verify the customer sees only their own order.
+- [x] Scenario 2: cancel with reason (and the blocked cancel when a payment exists). Scenario 3: rollback with reason. Scenario 4: transfer the vehicle to another customer; the new owner's login does not see the first customer's order.
+- [x] `./mvnw clean verify` passes; `npm run verify` passes in `frontend/`; `./mvnw -Pfrontend clean verify` also passes where Node download is possible.
+- [x] README commands verified on a clean checkout (recorded in PROGRESS.md).
 
 
 ## Changelog of this plan
