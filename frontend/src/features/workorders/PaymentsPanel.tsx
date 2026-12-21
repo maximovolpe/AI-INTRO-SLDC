@@ -194,7 +194,9 @@ export function PaymentsPanel({ order, onChanged }: PaymentsPanelProps) {
             <thead>
               <tr>
                 <th scope="col">Paid at</th>
-                <th scope="col">Amount</th>
+                <th scope="col" className="numeric">
+                  Amount
+                </th>
                 <th scope="col">Recorded by</th>
                 {editable && <th scope="col">Actions</th>}
               </tr>
@@ -208,7 +210,7 @@ export function PaymentsPanel({ order, onChanged }: PaymentsPanelProps) {
                     <td>
                       <time dateTime={payment.paidAt}>{new Date(payment.paidAt).toLocaleString()}</time>
                     </td>
-                    <td>
+                    <td className="numeric">
                       {edit === null ? (
                         moneyText(payment.amount)
                       ) : (

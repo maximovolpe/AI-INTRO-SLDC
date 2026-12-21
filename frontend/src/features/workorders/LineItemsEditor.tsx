@@ -157,9 +157,15 @@ export function LineItemsEditor({ order, role, onSaved }: LineItemsEditorProps) 
                 <th scope="col">Type</th>
                 <th scope="col">Code</th>
                 <th scope="col">Name</th>
-                <th scope="col">Quantity</th>
-                <th scope="col">Unit price</th>
-                <th scope="col">Line total</th>
+                <th scope="col" className="numeric">
+                  Quantity
+                </th>
+                <th scope="col" className="numeric">
+                  Unit price
+                </th>
+                <th scope="col" className="numeric">
+                  Line total
+                </th>
                 {editable && (
                   <th scope="col">
                     <span className="visually-hidden">Actions</span>
@@ -341,7 +347,7 @@ function LineRow({ line, editable, override, standardHours, onChange, onRemove }
           <span className="field-hint"> Standard hours: {standardHours} (information only, not billed per hour)</span>
         )}
       </td>
-      <td>
+      <td className="numeric">
         {editable ? (
           <>
             <input
@@ -367,7 +373,7 @@ function LineRow({ line, editable, override, standardHours, onChange, onRemove }
           line.quantity
         )}
       </td>
-      <td>
+      <td className="numeric">
         {override ? (
           <>
             <input
@@ -392,7 +398,7 @@ function LineRow({ line, editable, override, standardHours, onChange, onRemove }
           line.unitPrice
         )}
       </td>
-      <td>{lineTotal ?? '-'}</td>
+      <td className="numeric">{lineTotal ?? '-'}</td>
       {editable && (
         <td>
           <button type="button" className="button-danger" aria-label={`Remove ${line.name}`} onClick={onRemove}>
