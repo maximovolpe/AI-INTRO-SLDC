@@ -144,7 +144,9 @@ export function EmployeeListPage() {
               <tr>
                 <th scope="col">Name</th>
                 <th scope="col">Role</th>
-                <th scope="col">Hourly rate</th>
+                <th scope="col" className="numeric">
+                  Hourly rate
+                </th>
                 <th scope="col">Specialization</th>
                 <th scope="col">State</th>
                 <th scope="col">Login</th>
@@ -156,7 +158,7 @@ export function EmployeeListPage() {
                 <tr key={employee.id}>
                   <td>{employee.fullName}</td>
                   <td>{ROLE_LABELS[employee.role]}</td>
-                  <td>{formatAmount(employee.hourlyRate)}</td>
+                  <td className="numeric">{formatAmount(employee.hourlyRate)}</td>
                   <td>{employee.specialization ?? '-'}</td>
                   <td>{employee.active ? 'Active' : 'Inactive'}</td>
                   <td>
