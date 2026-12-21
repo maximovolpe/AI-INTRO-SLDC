@@ -100,3 +100,26 @@ describe('AppShell navigation', () => {
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
   })
 })
+
+describe('AppShell keyboard access', () => {
+  it('offers a skip link as the first tab stop that targets a focusable main region', async () => {
+    signInAs('admin')
+    const { user } = renderApp('/')
+
+    await user.tab()
+    const skipLink = screen.getByRole('link', { name: 'Skip to main content' })
+    expect(skipLink).toHaveFocus()
+    expect(skipLink).toHaveAttribute('href', '#main-content')
+
+    // The browser moves focus to the target of a fragment link when it can take focus (tabindex -1); jsdom does not.
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content')
+    expect(screen.getByRole('main')).toHaveAttribute('tabindex', '-1')
+  })
+
+  it('keeps the skip link out of the main navigation', () => {
+    signInAs('mechanic')
+    renderApp('/')
+
+    expect(navigationLabels()).not.toContain('Skip to main content')
+  })
+})

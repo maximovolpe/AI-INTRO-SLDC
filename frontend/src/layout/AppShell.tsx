@@ -10,6 +10,9 @@ export function AppShell() {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <header className="app-header">
         <span className="app-brand">Car Repair Station</span>
         <nav aria-label="Main">
@@ -32,7 +35,8 @@ export function AppShell() {
           </button>
         </div>
       </header>
-      <main className="app-main">
+      {/* tabIndex -1 lets the skip link move keyboard focus here without adding a tab stop. */}
+      <main id="main-content" className="app-main" tabIndex={-1}>
         <Outlet />
       </main>
     </div>

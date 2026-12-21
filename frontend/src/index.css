@@ -13,6 +13,9 @@
   --color-success: #05603a;
   --color-success-tint: #d1fadf;
   --color-warning-tint: #fef0c7;
+  /* Keyboard focus ring: 3:1 or better against the page and, in the dark header, its own light variant. */
+  --color-focus: #175cd3;
+  --color-focus-on-dark: #fff;
 
   /* Spacing scale. */
   --space-1: 0.25rem;
@@ -41,6 +44,36 @@
 
 body {
   margin: 0;
+}
+
+/* Keyboard focus is always visible; the ring never shows for mouse clicks. */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.app-header :focus-visible {
+  outline-color: var(--color-focus-on-dark);
+}
+
+/* Hidden until a keyboard user tabs to it, then it is the first thing on screen. */
+.skip-link {
+  position: absolute;
+  top: -4rem;
+  left: var(--space-4);
+  z-index: 1;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.skip-link:focus {
+  top: var(--space-2);
+}
+
+.app-main:focus {
+  outline: none;
 }
 
 .app-header {
