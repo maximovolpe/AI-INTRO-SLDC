@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router'
 import { ApiError } from '../../api/errors'
 import type { PageResponse } from '../../api/types'
 import { deleteCustomer, listCustomers, type Customer } from './customersApi'
+import { Modal } from '../../layout/Modal'
 import { TableScroll } from '../../layout/TableScroll'
 
 export const CUSTOMER_PAGE_SIZE = 20
@@ -116,7 +117,13 @@ export function CustomerListPage() {
       )}
 
       {pendingDelete !== null && (
-        <div role="alertdialog" aria-labelledby="delete-title" aria-describedby="delete-description" className="dialog">
+        <Modal
+          labelledBy="delete-title"
+          describedBy="delete-description"
+          onDismiss={deleting ? undefined : () => {
+            setPendingDelete(null)
+          }}
+        >
           <h2 id="delete-title">Delete customer?</h2>
           <p id="delete-description">
             {pendingDelete.fullName} will be removed from the customer list. Their vehicles are deleted as well and their
@@ -144,7 +151,7 @@ export function CustomerListPage() {
               Cancel
             </button>
           </div>
-        </div>
+        </Modal>
       )}
 
       {loading && <p role="status">Loading customers...</p>}

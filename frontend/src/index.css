@@ -303,6 +303,25 @@ button:disabled {
   color: var(--color-success);
 }
 
+/* The dialog sits over the page; the backdrop also stops clicks reaching what is behind it. */
+.modal-backdrop {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: flex;
+  padding: var(--space-4);
+  background-color: rgb(16 24 40 / 55%);
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+}
+
+.modal-backdrop .dialog {
+  width: 100%;
+  margin: 0;
+  box-shadow: var(--shadow-card);
+}
+
 .dialog {
   max-width: 32rem;
   margin: var(--space-4) 0;

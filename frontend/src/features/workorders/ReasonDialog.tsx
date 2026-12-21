@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode, type SubmitEvent } from 'react'
+import { Modal } from '../../layout/Modal'
 import { REASON_MAX } from './workOrdersApi'
 
 interface ReasonDialogProps {
@@ -35,7 +36,7 @@ export function ReasonDialog({ title, description, confirmLabel, busy, error, on
   const describedBy = [`${id}-hint`, reasonError === undefined ? null : `${id}-error`].filter((part) => part !== null).join(' ')
 
   return (
-    <div role="alertdialog" aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`} className="dialog">
+    <Modal labelledBy={`${id}-title`} describedBy={`${id}-description`} onDismiss={busy ? undefined : onCancel}>
       <h2 id={`${id}-title`}>{title}</h2>
       <p id={`${id}-description`}>{description}</p>
       <form noValidate onSubmit={submit}>
@@ -75,6 +76,6 @@ export function ReasonDialog({ title, description, confirmLabel, busy, error, on
           </button>
         </div>
       </form>
-    </div>
+    </Modal>
   )
 }

@@ -1,6 +1,7 @@
 import { useCallback, useState, type ReactNode } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import type { PageQuery, PageResponse } from '../../api/types'
+import { Modal } from '../../layout/Modal'
 import { Pagination } from '../../layout/Pagination'
 import { errorMessage, pageNumberFrom, usePagedList } from '../../layout/usePagedList'
 import type { CatalogFilter } from './catalogApi'
@@ -154,7 +155,13 @@ export function CatalogList<T extends CatalogEntry>({
       )}
 
       {pending !== null && (
-        <div role="alertdialog" aria-labelledby="delete-title" aria-describedby="delete-description" className="dialog">
+        <Modal
+          labelledBy="delete-title"
+          describedBy="delete-description"
+          onDismiss={busy ? undefined : () => {
+            setPending(null)
+          }}
+        >
           <h2 id="delete-title">Delete {noun.one}?</h2>
           <p id="delete-description">
             {describe(pending)} will be removed from the price list for good. This is only possible while no work
@@ -182,7 +189,7 @@ export function CatalogList<T extends CatalogEntry>({
               Cancel
             </button>
           </div>
-        </div>
+        </Modal>
       )}
 
       {loading && <p role="status">Loading {noun.many}...</p>}
