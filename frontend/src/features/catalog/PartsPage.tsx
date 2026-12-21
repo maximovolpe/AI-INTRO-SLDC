@@ -5,8 +5,8 @@ import { formatAmount } from './catalogSupport'
 const COLUMNS: readonly CatalogColumn<Part>[] = [
   { header: 'SKU', cell: (part) => part.sku },
   { header: 'Name', cell: (part) => part.name },
-  { header: 'Purchase price', cell: (part) => formatAmount(part.purchasePrice) },
-  { header: 'Sale price', cell: (part) => formatAmount(part.salePrice) },
+  { header: 'Purchase price', numeric: true, cell: (part) => formatAmount(part.purchasePrice) },
+  { header: 'Sale price', numeric: true, cell: (part) => formatAmount(part.salePrice) },
 ]
 
 function describe(part: Part): string {

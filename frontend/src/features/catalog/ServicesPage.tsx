@@ -5,8 +5,12 @@ import { formatAmount } from './catalogSupport'
 const COLUMNS: readonly CatalogColumn<RepairService>[] = [
   { header: 'Code', cell: (service) => service.code },
   { header: 'Name', cell: (service) => service.name },
-  { header: 'Price per job', cell: (service) => formatAmount(service.price) },
-  { header: 'Standard hours (informational)', cell: (service) => formatAmount(service.standardHours) },
+  { header: 'Price per job', numeric: true, cell: (service) => formatAmount(service.price) },
+  {
+    header: 'Standard hours (informational)',
+    numeric: true,
+    cell: (service) => formatAmount(service.standardHours),
+  },
 ]
 
 function describe(service: RepairService): string {

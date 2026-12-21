@@ -17,6 +17,8 @@ interface CatalogEntry {
 
 export interface CatalogColumn<T> {
   header: string
+  /** An amount: right-aligned so the figures line up. */
+  numeric?: boolean
   cell: (entry: T) => ReactNode
 }
 
@@ -201,7 +203,7 @@ export function CatalogList<T extends CatalogEntry>({
             <thead>
               <tr>
                 {columns.map((column) => (
-                  <th key={column.header} scope="col">
+                  <th key={column.header} scope="col" className={column.numeric === true ? 'numeric' : undefined}>
                     {column.header}
                   </th>
                 ))}
@@ -213,7 +215,9 @@ export function CatalogList<T extends CatalogEntry>({
               {page.content.map((entry) => (
                 <tr key={entry.id}>
                   {columns.map((column) => (
-                    <td key={column.header}>{column.cell(entry)}</td>
+                    <td key={column.header} className={column.numeric === true ? 'numeric' : undefined}>
+                      {column.cell(entry)}
+                    </td>
                   ))}
                   <td>{entry.active ? 'Active' : 'Retired'}</td>
                   <td className="row-actions">
