@@ -51,7 +51,11 @@ function SortHeader({ field, sort, onSort }: SortHeaderProps) {
   const active = sort.field === field
   const ascending = sort.direction === 'asc'
   return (
-    <th scope="col" aria-sort={active ? (ascending ? 'ascending' : 'descending') : 'none'}>
+    <th
+      scope="col"
+      className={field === 'total' ? 'numeric' : undefined}
+      aria-sort={active ? (ascending ? 'ascending' : 'descending') : 'none'}
+    >
       <button
         type="button"
         className="sort-button"
@@ -185,10 +189,10 @@ export function WorkOrderListPage() {
             <tbody>
               {page.content.map((order) => (
                 <tr key={order.id}>
-                  <td>
+                  <td className="nowrap">
                     <Link to={`/work-orders/${String(order.id)}`}>Order #{order.id}</Link>
                   </td>
-                  <td>
+                  <td className="nowrap">
                     <time dateTime={order.intakeDate}>{formatIntake(order.intakeDate)}</time>
                   </td>
                   <td>
@@ -202,7 +206,7 @@ export function WorkOrderListPage() {
                     <Link to={`/vehicles/${String(order.vehicle.id)}`}>{vehicleText(order.vehicle)}</Link>
                   </td>
                   <td>{order.mechanic?.fullName ?? 'Unassigned'}</td>
-                  <td>{order.total.toFixed(2)}</td>
+                  <td className="numeric">{order.total.toFixed(2)}</td>
                 </tr>
               ))}
             </tbody>
